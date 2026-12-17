@@ -1,0 +1,163 @@
+import type { GameId, RoomState } from '../../types/game';
+import {
+  initDpAuction,
+  initDpIndian,
+  initDpRace,
+  initDpVirus,
+  reduceDpAuction,
+  reduceDpIndian,
+  reduceDpRace,
+  reduceDpVirus,
+  tickDpAuction,
+  tickDpIndian,
+  tickDpRace,
+  tickDpVirus,
+} from './devilsPlanGames';
+import {
+  initBomb,
+  initKingsCup,
+  initNhie,
+  initRideTheBus,
+  initTaboo,
+  reduceBomb,
+  reduceKingsCup,
+  reduceNhie,
+  reduceRideTheBus,
+  reduceTaboo,
+  tickBomb,
+  tickKingsCup,
+  tickNhie,
+  tickRideTheBus,
+  tickTaboo,
+} from './drinkingGames';
+import {
+  initDuel,
+  initWheel,
+  reduceDuel,
+  reduceWheel,
+  tickDuel,
+  tickWheel,
+} from './duelWheelGames';
+import {
+  initBlind10,
+  initHeadsUp,
+  initSongQuiz,
+  reduceBlind10,
+  reduceHeadsUp,
+  reduceSongQuiz,
+  tickBlind10,
+  tickHeadsUp,
+  tickSongQuiz,
+} from './interactiveGames';
+
+export function initActiveGame(gameId: GameId, state: RoomState, now: number): RoomState {
+  switch (gameId) {
+    case 'taboo':
+      return initTaboo(state, now);
+    case 'kingscup':
+      return initKingsCup(state, now);
+    case 'bomb':
+      return initBomb(state, now);
+    case 'nhie':
+      return initNhie(state, now);
+    case 'card_ridethebus':
+      return initRideTheBus(state, now);
+    case 'headsup':
+      return initHeadsUp(state, now);
+    case 'songquiz':
+      return initSongQuiz(state, now);
+    case 'blind10':
+      return initBlind10(state, now);
+    case 'dp_virus':
+      return initDpVirus(state, now);
+    case 'dp_indian':
+      return initDpIndian(state, now);
+    case 'dp_auction':
+      return initDpAuction(state, now);
+    case 'dp_race':
+      return initDpRace(state, now);
+    case 'duel':
+      return initDuel(state, now);
+    case 'wheel':
+      return initWheel(state, now);
+  }
+}
+
+export function reduceActiveGame(
+  state: RoomState,
+  playerId: string,
+  gameId: GameId,
+  op: string,
+  payload: Record<string, unknown>,
+  now: number,
+): RoomState {
+  const g = state.activeGame;
+  if (!g || g.gameId !== gameId) return state;
+
+  switch (g.gameId) {
+    case 'taboo':
+      return reduceTaboo(state, g, playerId, op, payload, now);
+    case 'kingscup':
+      return reduceKingsCup(state, g, playerId, op, payload, now);
+    case 'bomb':
+      return reduceBomb(state, g, playerId, op, payload, now);
+    case 'nhie':
+      return reduceNhie(state, g, playerId, op, payload, now);
+    case 'card_ridethebus':
+      return reduceRideTheBus(state, g, playerId, op, payload, now);
+    case 'headsup':
+      return reduceHeadsUp(state, g, playerId, op, payload, now);
+    case 'songquiz':
+      return reduceSongQuiz(state, g, playerId, op, payload, now);
+    case 'blind10':
+      return reduceBlind10(state, g, playerId, op, payload, now);
+    case 'dp_virus':
+      return reduceDpVirus(state, g, playerId, op, payload, now);
+    case 'dp_indian':
+      return reduceDpIndian(state, g, playerId, op, payload, now);
+    case 'dp_auction':
+      return reduceDpAuction(state, g, playerId, op, payload, now);
+    case 'dp_race':
+      return reduceDpRace(state, g, playerId, op, payload, now);
+    case 'duel':
+      return reduceDuel(state, g, playerId, op, payload, now);
+    case 'wheel':
+      return reduceWheel(state, g, playerId, op, payload, now);
+  }
+}
+
+export function tickActiveGame(state: RoomState, now: number): RoomState {
+  const g = state.activeGame;
+  if (!g) return state;
+
+  switch (g.gameId) {
+    case 'taboo':
+      return tickTaboo(state, g, now);
+    case 'kingscup':
+      return tickKingsCup(state, g, now);
+    case 'bomb':
+      return tickBomb(state, g, now);
+    case 'nhie':
+      return tickNhie(state, g, now);
+    case 'card_ridethebus':
+      return tickRideTheBus(state, g, now);
+    case 'headsup':
+      return tickHeadsUp(state, g, now);
+    case 'songquiz':
+      return tickSongQuiz(state, g, now);
+    case 'blind10':
+      return tickBlind10(state, g, now);
+    case 'dp_virus':
+      return tickDpVirus(state, g, now);
+    case 'dp_indian':
+      return tickDpIndian(state, g, now);
+    case 'dp_auction':
+      return tickDpAuction(state, g, now);
+    case 'dp_race':
+      return tickDpRace(state, g, now);
+    case 'duel':
+      return tickDuel(state, g, now);
+    case 'wheel':
+      return tickWheel(state, g, now);
+  }
+}

@@ -1,0 +1,40 @@
+:root {
+  /* Core Lounge Studio Palette */
+  --bg-canvas: #090c11;
+  --bg-surface-1: #111620;
+  --bg-surface-2: #18202e;
+  --bg-surface-3: #202a3c;
+  --bg-elevated: rgba(20, 27, 39, 0.92);
+
+  /* Text Hierarchy */
+  --text-primary: #f5f2eb;
+  --text-secondary: #b7c0cf;
+  --text-muted: #7c8799;
+
+  /* Brand & Semantic Accents (No purple/violet) */
+  --accent-gold: #e8b85a;
+  --accent-gold-strong: #f2c76e;
+  --accent-gold-dim: rgba(232, 184, 90, 0.14);
+  --accent-cobalt: #38bdf8;
+  --accent-coral: #f97316;
+  --accent-emerald: #34d399;
+  --accent-crimson: #ef4444;
+
+  /* Neutral Borders & Depth */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-gold: rgba(232, 184, 90, 0.36);
+
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --font-display: 'Outfit', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}

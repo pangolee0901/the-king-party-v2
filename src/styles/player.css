@@ -1,0 +1,227 @@
+.player-shell {
+  min-height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 84px;
+}
+
+.player-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 10px 14px;
+  background: rgba(9, 12, 17, 0.92);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.player-id-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.player-avatar-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.player-main {
+  flex: 1;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.player-join-card {
+  margin-top: 24px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.avatar-choice {
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(9, 12, 17, 0.6);
+  border: 1px solid var(--border-subtle);
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-choice.selected {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-dim);
+}
+
+.player-dock {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 520px;
+  z-index: 45;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(9, 12, 17, 0.94);
+  border-top: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.dock-btn {
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.dock-btn:hover {
+  color: var(--text-primary);
+}
+
+/* Secret Hold-to-Reveal Card */
+.secret-reveal-box {
+  padding: 22px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, #1b2434 0%, #111620 100%);
+  border: 1px solid var(--border-gold);
+  text-align: center;
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* Game Vote Cards on Mobile */
+.mobile-cat-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.cat-pill {
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.cat-pill.active {
+  background: var(--accent-gold);
+  color: #14110a;
+}
+
+.mobile-vote-card {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobile-vote-card--picked {
+  border-color: var(--accent-gold);
+  background: rgba(232, 184, 90, 0.1);
+}
+
+/* Co-Governance Banner on Mobile */
+.cogov-mobile-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Giant Buzzer Button */
+.mega-buzzer-btn {
+  width: 100%;
+  min-height: 170px;
+  border-radius: 24px;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fff;
+  background: radial-gradient(circle at 50% 35%, #ef4444 0%, #991b1b 100%);
+  box-shadow: 0 14px 36px rgba(239, 68, 68, 0.35), inset 0 4px 10px rgba(255, 255, 255, 0.25);
+  transition: transform 0.1s ease;
+}
+
+.mega-buzzer-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.mega-buzzer-btn:disabled {
+  background: var(--bg-surface-2);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+/* Forehead Card for Heads Up */
+.forehead-card {
+  padding: 28px 18px;
+  border-radius: var(--radius-lg);
+  background: #182235;
+  border: 2px solid var(--accent-gold);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.forehead-word {
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--accent-gold-strong);
+}
+
+.forehead-split-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.forehead-split-btns .btn {
+  min-height: 76px;
+  font-size: 1.2rem;
+}

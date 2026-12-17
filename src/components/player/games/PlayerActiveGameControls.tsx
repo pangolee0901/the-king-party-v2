@@ -1,0 +1,62 @@
+import type { PlayerAction, RoomState } from '../../../types/game';
+import {
+  PlayerDpAuctionControls,
+  PlayerDpIndianControls,
+  PlayerDpRaceControls,
+  PlayerDpVirusControls,
+} from './PlayerDevilsPlanGames';
+import {
+  PlayerBombControls,
+  PlayerKingsCupControls,
+  PlayerNhieControls,
+  PlayerRideTheBusControls,
+  PlayerTabooControls,
+} from './PlayerDrinkingGames';
+import { PlayerDuelControls, PlayerWheelControls } from './PlayerDuelWheelGames';
+import {
+  PlayerBlind10Controls,
+  PlayerHeadsUpControls,
+  PlayerSongQuizControls,
+} from './PlayerInteractiveGames';
+
+interface PlayerActiveGameControlsProps {
+  state: RoomState;
+  playerId: string;
+  sendAction: (action: PlayerAction) => Promise<void>;
+}
+
+export function PlayerActiveGameControls({ state, playerId, sendAction }: PlayerActiveGameControlsProps) {
+  const g = state.activeGame;
+  if (!g) return null;
+
+  switch (g.gameId) {
+    case 'taboo':
+      return <PlayerTabooControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'kingscup':
+      return <PlayerKingsCupControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'bomb':
+      return <PlayerBombControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'nhie':
+      return <PlayerNhieControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'card_ridethebus':
+      return <PlayerRideTheBusControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'headsup':
+      return <PlayerHeadsUpControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'songquiz':
+      return <PlayerSongQuizControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'blind10':
+      return <PlayerBlind10Controls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'dp_virus':
+      return <PlayerDpVirusControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'dp_indian':
+      return <PlayerDpIndianControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'dp_auction':
+      return <PlayerDpAuctionControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'dp_race':
+      return <PlayerDpRaceControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'duel':
+      return <PlayerDuelControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'wheel':
+      return <PlayerWheelControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+  }
+}

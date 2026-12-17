@@ -1,0 +1,61 @@
+import type { PlayerAction, RoomState } from '../../../types/game';
+import {
+  TvDpAuctionStage,
+  TvDpIndianStage,
+  TvDpRaceStage,
+  TvDpVirusStage,
+} from './TvDevilsPlanGames';
+import {
+  TvBombStage,
+  TvKingsCupStage,
+  TvNhieStage,
+  TvRideTheBusStage,
+  TvTabooStage,
+} from './TvDrinkingGames';
+import { TvDuelStage, TvWheelStage } from './TvDuelWheelGames';
+import {
+  TvBlind10Stage,
+  TvHeadsUpStage,
+  TvSongQuizStage,
+} from './TvInteractiveGames';
+
+interface TvActiveGameStageProps {
+  state: RoomState;
+  dispatch: (action: PlayerAction) => void;
+}
+
+export function TvActiveGameStage({ state, dispatch }: TvActiveGameStageProps) {
+  const g = state.activeGame;
+  if (!g) return null;
+
+  switch (g.gameId) {
+    case 'taboo':
+      return <TvTabooStage state={state} game={g} dispatch={dispatch} />;
+    case 'kingscup':
+      return <TvKingsCupStage state={state} game={g} dispatch={dispatch} />;
+    case 'bomb':
+      return <TvBombStage state={state} game={g} dispatch={dispatch} />;
+    case 'nhie':
+      return <TvNhieStage state={state} game={g} dispatch={dispatch} />;
+    case 'card_ridethebus':
+      return <TvRideTheBusStage state={state} game={g} dispatch={dispatch} />;
+    case 'headsup':
+      return <TvHeadsUpStage state={state} game={g} dispatch={dispatch} />;
+    case 'songquiz':
+      return <TvSongQuizStage state={state} game={g} dispatch={dispatch} />;
+    case 'blind10':
+      return <TvBlind10Stage state={state} game={g} dispatch={dispatch} />;
+    case 'dp_virus':
+      return <TvDpVirusStage state={state} game={g} dispatch={dispatch} />;
+    case 'dp_indian':
+      return <TvDpIndianStage state={state} game={g} dispatch={dispatch} />;
+    case 'dp_auction':
+      return <TvDpAuctionStage state={state} game={g} dispatch={dispatch} />;
+    case 'dp_race':
+      return <TvDpRaceStage state={state} game={g} dispatch={dispatch} />;
+    case 'duel':
+      return <TvDuelStage state={state} game={g} dispatch={dispatch} />;
+    case 'wheel':
+      return <TvWheelStage state={state} game={g} dispatch={dispatch} />;
+  }
+}
