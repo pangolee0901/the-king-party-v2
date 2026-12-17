@@ -14,6 +14,11 @@ import {
   tickDpVirus,
 } from './devilsPlanGames';
 import {
+  initDrawFriends,
+  reduceDrawFriends,
+  tickDrawFriends,
+} from './drawFriendsGame';
+import {
   initBomb,
   initKingsCup,
   initNhie,
@@ -49,6 +54,21 @@ import {
   tickHeadsUp,
   tickSongQuiz,
 } from './interactiveGames';
+import {
+  initIntroSong,
+  reduceIntroSong,
+  tickIntroSong,
+} from './introSongGame';
+import {
+  initDpMemoryPoker,
+  reduceDpMemoryPoker,
+  tickDpMemoryPoker,
+} from './memoryPokerGame';
+import {
+  initPropTeam,
+  reducePropTeam,
+  tickPropTeam,
+} from './propTeamGames';
 
 export function initActiveGame(gameId: GameId, state: RoomState, now: number): RoomState {
   switch (gameId) {
@@ -64,10 +84,16 @@ export function initActiveGame(gameId: GameId, state: RoomState, now: number): R
       return initRideTheBus(state, now);
     case 'headsup':
       return initHeadsUp(state, now);
+    case 'intro_song':
+      return initIntroSong(state, now);
+    case 'draw_friends':
+      return initDrawFriends(state, now);
     case 'songquiz':
       return initSongQuiz(state, now);
     case 'blind10':
       return initBlind10(state, now);
+    case 'dp_memory_poker':
+      return initDpMemoryPoker(state, now);
     case 'dp_virus':
       return initDpVirus(state, now);
     case 'dp_indian':
@@ -80,6 +106,13 @@ export function initActiveGame(gameId: GameId, state: RoomState, now: number): R
       return initDuel(state, now);
     case 'wheel':
       return initWheel(state, now);
+    case 'tb_cuppyramid':
+    case 'tb_cardpass':
+    case 'tb_cupblow':
+    case 'tb_cardtower':
+    case 'tb_spoons':
+    case 'tb_pokerteam':
+      return initPropTeam(gameId, state, now);
   }
 }
 
@@ -107,10 +140,16 @@ export function reduceActiveGame(
       return reduceRideTheBus(state, g, playerId, op, payload, now);
     case 'headsup':
       return reduceHeadsUp(state, g, playerId, op, payload, now);
+    case 'intro_song':
+      return reduceIntroSong(state, g, playerId, op, payload, now);
+    case 'draw_friends':
+      return reduceDrawFriends(state, g, playerId, op, payload, now);
     case 'songquiz':
       return reduceSongQuiz(state, g, playerId, op, payload, now);
     case 'blind10':
       return reduceBlind10(state, g, playerId, op, payload, now);
+    case 'dp_memory_poker':
+      return reduceDpMemoryPoker(state, g, playerId, op, payload, now);
     case 'dp_virus':
       return reduceDpVirus(state, g, playerId, op, payload, now);
     case 'dp_indian':
@@ -123,6 +162,13 @@ export function reduceActiveGame(
       return reduceDuel(state, g, playerId, op, payload, now);
     case 'wheel':
       return reduceWheel(state, g, playerId, op, payload, now);
+    case 'tb_cuppyramid':
+    case 'tb_cardpass':
+    case 'tb_cupblow':
+    case 'tb_cardtower':
+    case 'tb_spoons':
+    case 'tb_pokerteam':
+      return reducePropTeam(state, g, playerId, op, payload, now);
   }
 }
 
@@ -143,10 +189,16 @@ export function tickActiveGame(state: RoomState, now: number): RoomState {
       return tickRideTheBus(state, g, now);
     case 'headsup':
       return tickHeadsUp(state, g, now);
+    case 'intro_song':
+      return tickIntroSong(state, g, now);
+    case 'draw_friends':
+      return tickDrawFriends(state, g, now);
     case 'songquiz':
       return tickSongQuiz(state, g, now);
     case 'blind10':
       return tickBlind10(state, g, now);
+    case 'dp_memory_poker':
+      return tickDpMemoryPoker(state, g, now);
     case 'dp_virus':
       return tickDpVirus(state, g, now);
     case 'dp_indian':
@@ -159,5 +211,12 @@ export function tickActiveGame(state: RoomState, now: number): RoomState {
       return tickDuel(state, g, now);
     case 'wheel':
       return tickWheel(state, g, now);
+    case 'tb_cuppyramid':
+    case 'tb_cardpass':
+    case 'tb_cupblow':
+    case 'tb_cardtower':
+    case 'tb_spoons':
+    case 'tb_pokerteam':
+      return tickPropTeam(state, g, now);
   }
 }

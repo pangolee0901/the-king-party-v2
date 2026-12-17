@@ -45,7 +45,7 @@ export function LandingView({ onEnterRoom }: LandingViewProps) {
           <span className={`status-chip ${hasSupabase ? 'status-chip--live' : 'status-chip--local'}`}>
             {hasSupabase ? '🟢 Supabase 雲端實時同步已連接' : '🟡 本機同瀏覽器即時測試模式（免設定直接開玩）'}
           </span>
-          <span className="status-chip">🎯 精選 14 款系統全自動主持派對遊戲</span>
+          <span className="status-chip">🎯 精選 23 款系統全自動主持派對遊戲</span>
         </div>
       </header>
 

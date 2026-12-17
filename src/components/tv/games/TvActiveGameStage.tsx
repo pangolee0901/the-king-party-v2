@@ -18,6 +18,12 @@ import {
   TvHeadsUpStage,
   TvSongQuizStage,
 } from './TvInteractiveGames';
+import {
+  TvDrawFriendsStage,
+  TvIntroSongStage,
+  TvMemoryPokerStage,
+  TvPropTeamStage,
+} from './TvNewGames';
 
 interface TvActiveGameStageProps {
   state: RoomState;
@@ -41,10 +47,16 @@ export function TvActiveGameStage({ state, dispatch }: TvActiveGameStageProps) {
       return <TvRideTheBusStage state={state} game={g} dispatch={dispatch} />;
     case 'headsup':
       return <TvHeadsUpStage state={state} game={g} dispatch={dispatch} />;
+    case 'intro_song':
+      return <TvIntroSongStage state={state} game={g} dispatch={dispatch} />;
+    case 'draw_friends':
+      return <TvDrawFriendsStage state={state} game={g} dispatch={dispatch} />;
     case 'songquiz':
       return <TvSongQuizStage state={state} game={g} dispatch={dispatch} />;
     case 'blind10':
       return <TvBlind10Stage state={state} game={g} dispatch={dispatch} />;
+    case 'dp_memory_poker':
+      return <TvMemoryPokerStage state={state} game={g} dispatch={dispatch} />;
     case 'dp_virus':
       return <TvDpVirusStage state={state} game={g} dispatch={dispatch} />;
     case 'dp_indian':
@@ -57,5 +69,12 @@ export function TvActiveGameStage({ state, dispatch }: TvActiveGameStageProps) {
       return <TvDuelStage state={state} game={g} dispatch={dispatch} />;
     case 'wheel':
       return <TvWheelStage state={state} game={g} dispatch={dispatch} />;
+    case 'tb_cuppyramid':
+    case 'tb_cardpass':
+    case 'tb_cupblow':
+    case 'tb_cardtower':
+    case 'tb_spoons':
+    case 'tb_pokerteam':
+      return <TvPropTeamStage state={state} game={g} dispatch={dispatch} />;
   }
 }

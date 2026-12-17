@@ -1,3 +1,11 @@
+export type PropTeamGameId =
+  | 'tb_cuppyramid'
+  | 'tb_cardpass'
+  | 'tb_cupblow'
+  | 'tb_cardtower'
+  | 'tb_spoons'
+  | 'tb_pokerteam';
+
 export type GameId =
   | 'taboo'
   | 'kingscup'
@@ -5,18 +13,23 @@ export type GameId =
   | 'nhie'
   | 'card_ridethebus'
   | 'headsup'
+  | 'intro_song'
+  | 'draw_friends'
   | 'songquiz'
   | 'blind10'
+  | 'dp_memory_poker'
   | 'dp_virus'
   | 'dp_indian'
   | 'dp_auction'
   | 'dp_race'
   | 'duel'
-  | 'wheel';
+  | 'wheel'
+  | PropTeamGameId;
 
 export type GameCategory =
   | 'drinking'
   | 'interactive'
+  | 'teambuilding'
   | 'devils_plan'
   | 'duel_wheel';
 
@@ -337,6 +350,118 @@ export interface WheelGameState {
   lastTargetName: string | null;
 }
 
+export interface IntroSongGameState {
+  gameId: 'intro_song';
+  playlist: 'all' | 'cantopop' | 'new_hk' | 'mandarin_anime';
+  mode: 'itunes_preview' | 'external';
+  round: number;
+  trackId: string;
+  trackTitle: string;
+  artist: string;
+  year: string;
+  searchQuery: string;
+  hint: string;
+  lyricHint: string;
+  clipSec: 3 | 6 | 10;
+  playNonce: number;
+  status: 'OPEN_BUZZ' | 'JUDGING' | 'REVEALED';
+  buzzes: { playerId: string; playerName: string; teamId: string | null; buzzedAt: number }[];
+  judgeVotes: Record<string, 'correct' | 'wrong'>;
+  phaseDeadline: number | null;
+  usedTrackIds: string[];
+  lastOutcome: string | null;
+}
+
+export interface DrawStroke {
+  color: string;
+  width: number;
+  /** Flat integer coordinate array [x0, y0, x1, y1, ...] in 0..320 x 0..220 space */
+  pts: number[];
+}
+
+export interface DrawGuessItem {
+  id: string;
+  playerId: string;
+  playerName: string;
+  text: string;
+  correct: boolean;
+  at: number;
+}
+
+export interface DrawFriendsGameState {
+  gameId: 'draw_friends';
+  promptMode: 'friends' | 'classic' | 'mixed';
+  round: number;
+  drawerId: string | null;
+  status: 'PICK_PROMPT' | 'DRAWING' | 'ROUND_END';
+  promptOptions: { text: string; targetPlayerName: string | null; hint: string }[];
+  secretPrompt: string;
+  targetPlayerName: string | null;
+  promptHint: string;
+  strokes: DrawStroke[];
+  guesses: DrawGuessItem[];
+  winnerId: string | null;
+  phaseDeadline: number | null;
+  roundsPlayed: number;
+}
+
+export interface MemoryPokerHandEval {
+  category: number; // 9=Royal Flush .. 0=High Card
+  name: string;
+  tiebreakers: number[];
+  bestFive: PlayingCardData[];
+}
+
+export interface MemoryPokerRoundResult {
+  playerId: string;
+  playerName: string;
+  pickedIndices: [number, number] | null;
+  pickedCards: PlayingCardData[];
+  hand: MemoryPokerHandEval | null;
+  isWinner: boolean;
+}
+
+export interface DpMemoryPokerGameState {
+  gameId: 'dp_memory_poker';
+  round: number;
+  targetWins: number; // Best of 5 -> first to 3
+  memorizeSec: 15 | 20 | 30;
+  phase: 'MEMORIZE' | 'PICKING' | 'SHOWDOWN' | 'MATCH_OVER';
+  phaseDeadline: number | null;
+  gridCards: PlayingCardData[]; // 16 cards in 4x4 grid
+  communityCards: PlayingCardData[]; // 3 community cards
+  picks: Record<string, [number, number]>; // playerId -> 2 grid indices
+  roundWins: Record<string, number>; // playerId -> rounds won
+  lastRoundResults: MemoryPokerRoundResult[];
+  lastRoundHeadline: string | null;
+  championId: string | null;
+}
+
+export interface PropTeamGameState {
+  gameId: PropTeamGameId;
+  round: number;
+  maxRounds: number;
+  phase: 'READY' | 'RUNNING' | 'BLOW_TEST' | 'SCORING' | 'SETTLED';
+  activeTeamId: string | null;
+  timerStartedAt: number | null;
+  timerDeadline: number | null;
+  durationSec: number;
+  /** Recorded best/latest finish times in ms per team (for relay race games) */
+  teamTimesMs: Record<string, number>;
+  /** Fouls / drops / tower collapses per team */
+  teamFouls: Record<string, number>;
+  /** Points per team (e.g. poker hand total or spoons survival points) */
+  teamPoints: Record<string, number>;
+  /** Poker hand items added per team in tb_pokerteam */
+  pokerHands: Record<string, { label: string; pts: number }[]>;
+  /** Crowd votes for winning team (e.g. tb_cardtower) */
+  votes: Record<string, string>;
+  /** Spoons round log */
+  roundLogs: string[];
+  winnerTeamId: string | null;
+  settlementSummary: string | null;
+}
+
 export type ActiveGameState =
   | TabooGameState
   | KingsCupGameState
@@ -344,14 +469,18 @@ export type ActiveGameState =
   | NhieGameState
   | RideTheBusGameState
   | HeadsUpGameState
+  | IntroSongGameState
+  | DrawFriendsGameState
   | SongQuizGameState
   | Blind10GameState
+  | DpMemoryPokerGameState
   | DpVirusGameState
   | DpIndianGameState
   | DpAuctionGameState
   | DpRaceGameState
   | DuelGameState
-  | WheelGameState;
+  | WheelGameState
+  | PropTeamGameState;
 
 export interface GameSummaryData {
   gameId: GameId;

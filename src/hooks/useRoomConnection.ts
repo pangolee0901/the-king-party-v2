@@ -92,11 +92,17 @@ export function useTvEngine(roomCode: string, partyTitle: string, teamCount: 2 |
       if (existing && existing.roomCode === roomCode) {
         stateRef.current = existing;
         setState(existing);
+        if (existing.mcLine?.id) {
+          soundEngine.speakMc(existing.mcLine.id, existing.mcLine.text);
+        }
         void transport.saveRoomState(existing, hostIdRef.current);
       } else {
         const fresh = createInitialRoomState(roomCode, partyTitle, teamCount);
         stateRef.current = fresh;
         setState(fresh);
+        if (fresh.mcLine?.id) {
+          soundEngine.speakMc(fresh.mcLine.id, fresh.mcLine.text);
+        }
         void transport.saveRoomState(fresh, hostIdRef.current);
       }
     });

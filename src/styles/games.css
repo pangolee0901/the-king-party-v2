@@ -196,3 +196,194 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 3-Second Intro Song Equalizer & Progress */
+.intro-eq-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.intro-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+  height: 48px;
+}
+
+.intro-eq-bars span {
+  width: 8px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--accent-gold-strong), var(--accent-coral));
+  opacity: 0.4;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.intro-eq-bars.playing span {
+  opacity: 1;
+  animation: eqBounce 0.52s ease-in-out infinite alternate;
+}
+
+.intro-eq-bars.playing span:nth-child(2) { animation-delay: 0.08s; }
+.intro-eq-bars.playing span:nth-child(3) { animation-delay: 0.18s; }
+.intro-eq-bars.playing span:nth-child(4) { animation-delay: 0.26s; }
+.intro-eq-bars.playing span:nth-child(5) { animation-delay: 0.14s; }
+.intro-eq-bars.playing span:nth-child(6) { animation-delay: 0.22s; }
+.intro-eq-bars.playing span:nth-child(7) { animation-delay: 0.05s; }
+
+@keyframes eqBounce {
+  from { height: 10px; }
+  to { height: 46px; }
+}
+
+.intro-progress-track {
+  width: min(440px, 100%);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.intro-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-emerald));
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
+/* Draw Friends Canvas */
+.draw-canvas-viewer,
+.draw-canvas-pad {
+  width: 100%;
+  aspect-ratio: 320 / 220;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: #0c111b;
+  display: block;
+}
+
+.draw-canvas-pad {
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: inset 0 0 0 1px rgba(232, 184, 90, 0.28);
+}
+
+/* Devil's Plan 3 Memory Poker 4x4 Grid */
+.memory-grid-4x4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.memory-grid-4x4--mobile {
+  gap: 7px;
+}
+
+.memory-grid-cell {
+  position: relative;
+  border-radius: 12px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+}
+
+.memory-grid-cell--btn {
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.memory-grid-cell--btn:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.memory-grid-cell--selected {
+  border-color: var(--accent-gold-strong);
+  box-shadow: 0 0 0 2px rgba(232, 184, 90, 0.35);
+}
+
+.memory-coord-badge {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(10, 13, 18, 0.78);
+  color: var(--accent-gold);
+}
+
+.memory-mini-card {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  background: #fcfaf5;
+  color: #16181d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  animation: cardFlipIn 0.24s ease;
+}
+
+.memory-mini-card--red {
+  color: #dc2626;
+}
+
+.memory-mini-rank {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.memory-mini-suit {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.memory-mini-card--sm .memory-mini-rank {
+  font-size: 1.15rem;
+}
+
+.memory-mini-card--sm .memory-mini-suit {
+  font-size: 1.15rem;
+}
+
+.memory-card-back {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #1b2436 0%, #0f1623 100%);
+  border: 1px solid rgba(232, 184, 90, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-gold);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: inset 0 0 18px rgba(232, 184, 90, 0.08);
+}
+
+.memory-card-back--sm {
+  font-size: 0.92rem;
+}
+
+.memory-card-back--comm {
+  width: 84px;
+  height: 118px;
+  aspect-ratio: auto;
+  font-size: 1.8rem;
+}
+

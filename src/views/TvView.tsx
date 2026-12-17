@@ -26,6 +26,7 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
   );
 
   const [voiceOn, setVoiceOn] = useState(true);
+  const [audioUnlocked, setAudioUnlocked] = useState(() => soundEngine.isUnlocked());
   const [showQrModal, setShowQrModal] = useState(false);
   const [showLogModal, setShowLogModal] = useState(false);
   const [showTimelineModal, setShowTimelineModal] = useState(false);
@@ -41,11 +42,24 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
   const maxChips = Math.max(0, ...state.teams.map((t) => t.chips));
   const introMeta = getGameById(state.selectedGameId);
 
-  const toggleVoice = () => {
+  const handleUnlockAudio = () => {
     soundEngine.unlock();
+    if (!audioUnlocked) setAudioUnlocked(true);
+  };
+
+  const toggleVoice = () => {
+    if (!audioUnlocked) {
+      soundEngine.testVoice(state.mcLine.text || '廣東話 AI 司儀已經開咪！');
+      setAudioUnlocked(true);
+      setVoiceOn(true);
+      return;
+    }
     const next = !voiceOn;
     setVoiceOn(next);
     soundEngine.setVoiceEnabled(next);
+    if (next) {
+      soundEngine.testVoice('廣東話 AI 司儀已開咪！');
+    }
   };
 
   const handleCopyUrl = () => {
@@ -83,7 +97,7 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
         : '';
 
   return (
-    <div className="tv-shell" onClick={() => soundEngine.unlock()}>
+    <div className="tv-shell" onClick={handleUnlockAudio}>
       <ConfettiOverlay triggerKey={confettiTrigger} />
       <DanmakuLayer items={state.danmaku} />
 
@@ -118,8 +132,14 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
           <button className="btn btn-surface btn-sm" onClick={() => setShowLogModal(true)}>
             📜 戰報 ({state.logs.length})
           </button>
-          <button className="btn btn-surface btn-sm" onClick={toggleVoice}>
-            {voiceOn ? '🔊 廣東話司儀 ON' : '🔇 靜音'}
+          <button
+            className={`btn btn-sm ${!audioUnlocked ? 'btn-gold' : 'btn-surface'}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleVoice();
+            }}
+          >
+            {!audioUnlocked ? '🔊 點一下開司儀聲' : voiceOn ? '🔊 廣東話司儀 ON' : '🔇 靜音'}
           </button>
           <button className="btn btn-surface btn-sm" onClick={onBackHome}>
             🏠 首頁

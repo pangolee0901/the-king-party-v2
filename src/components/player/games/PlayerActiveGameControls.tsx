@@ -18,6 +18,12 @@ import {
   PlayerHeadsUpControls,
   PlayerSongQuizControls,
 } from './PlayerInteractiveGames';
+import {
+  PlayerDrawFriendsControls,
+  PlayerIntroSongControls,
+  PlayerMemoryPokerControls,
+  PlayerPropTeamControls,
+} from './PlayerNewGames';
 
 interface PlayerActiveGameControlsProps {
   state: RoomState;
@@ -42,10 +48,16 @@ export function PlayerActiveGameControls({ state, playerId, sendAction }: Player
       return <PlayerRideTheBusControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'headsup':
       return <PlayerHeadsUpControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'intro_song':
+      return <PlayerIntroSongControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'draw_friends':
+      return <PlayerDrawFriendsControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'songquiz':
       return <PlayerSongQuizControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'blind10':
       return <PlayerBlind10Controls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'dp_memory_poker':
+      return <PlayerMemoryPokerControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'dp_virus':
       return <PlayerDpVirusControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'dp_indian':
@@ -58,5 +70,12 @@ export function PlayerActiveGameControls({ state, playerId, sendAction }: Player
       return <PlayerDuelControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'wheel':
       return <PlayerWheelControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'tb_cuppyramid':
+    case 'tb_cardpass':
+    case 'tb_cupblow':
+    case 'tb_cardtower':
+    case 'tb_spoons':
+    case 'tb_pokerteam':
+      return <PlayerPropTeamControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
   }
 }

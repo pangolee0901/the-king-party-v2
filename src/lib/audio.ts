@@ -4,12 +4,32 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
   private voiceEnabled = true;
+  private unlocked = false;
   private lastSpokenId = '';
+  private pendingMc: { id: string; text: string } | null = null;
+  private cachedVoices: SpeechSynthesisVoice[] = [];
+  private speakTimer: number | null = null;
+
+  constructor() {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const loadVoices = () => {
+        try {
+          this.cachedVoices = window.speechSynthesis.getVoices();
+        } catch {
+          // ignore
+        }
+      };
+      loadVoices();
+      window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+    }
+  }
 
   private ensureContext(): AudioContext | null {
     if (this.muted || typeof window === 'undefined') return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
@@ -19,8 +39,28 @@ class SoundEngine {
     return this.ctx;
   }
 
+  public isUnlocked(): boolean {
+    return this.unlocked;
+  }
+
   public unlock(): void {
+    const wasUnlocked = this.unlocked;
+    this.unlocked = true;
     this.ensureContext();
+    if (!wasUnlocked && this.pendingMc && this.voiceEnabled && !this.muted) {
+      const queued = this.pendingMc;
+      this.pendingMc = null;
+      this.speakMc(queued.id, queued.text, true);
+    }
+  }
+
+  public testVoice(sampleText = '廣東話 AI 司儀已經開咪！大家準備好未？'): void {
+    this.unlocked = true;
+    this.muted = false;
+    this.voiceEnabled = true;
+    this.ensureContext();
+    this.playCue('cheers');
+    this.speakMc(`test_${Date.now()}`, sampleText, true);
   }
 
   public setMuted(muted: boolean): void {
@@ -115,40 +155,89 @@ class SoundEngine {
     this.tone(freq * 0.8, 0.1, 'sine', 0.1 + intensity * 0.08, 0.11);
   }
 
-  public speakMc(lineId: string, text: string): void {
-    if (this.muted || !this.voiceEnabled || !lineId || lineId === this.lastSpokenId) {
+  public cancelSpeech(): void {
+    if (this.speakTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.speakTimer);
+      this.speakTimer = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  public speakMc(lineId: string, text: string, force = false): void {
+    if (this.muted || !this.voiceEnabled || !lineId) {
       return;
     }
-    this.lastSpokenId = lineId;
+    if (!force && lineId === this.lastSpokenId) {
+      return;
+    }
 
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       return;
     }
 
+    if (!this.unlocked && !force) {
+      // Queue until the user clicks anywhere on the TV page so browser autoplay policy doesn't drop it
+      this.pendingMc = { id: lineId, text };
+      return;
+    }
+
+    this.lastSpokenId = lineId;
+    this.pendingMc = null;
+
     try {
       const synth = window.speechSynthesis;
+      if (this.speakTimer !== null) {
+        window.clearTimeout(this.speakTimer);
+        this.speakTimer = null;
+      }
       synth.cancel();
 
-      const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+      const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
       if (!cleanText) return;
 
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      const voices = synth.getVoices();
-      const hkVoice =
-        voices.find((v) => v.lang.toLowerCase().includes('zh-hk')) ||
-        voices.find((v) => v.lang.toLowerCase().includes('yue')) ||
-        voices.find((v) => v.lang.toLowerCase().includes('zh-tw')) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
+      const doSpeak = () => {
+        try {
+          const voices = synth.getVoices().length > 0 ? synth.getVoices() : this.cachedVoices;
+          const hkVoice =
+            voices.find((v) => v.lang.toLowerCase().replace('_', '-').includes('zh-hk')) ||
+            voices.find((v) => v.lang.toLowerCase().includes('yue')) ||
+            voices.find((v) => v.name.toLowerCase().includes('cantonese') || v.name.includes('粵')) ||
+            voices.find((v) => v.lang.toLowerCase().replace('_', '-').includes('zh-tw')) ||
+            voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
 
-      if (hkVoice) {
-        utter.voice = hkVoice;
-        utter.lang = hkVoice.lang;
-      } else {
-        utter.lang = 'zh-HK';
-      }
-      utter.rate = 1.06;
-      utter.pitch = 1.02;
-      synth.speak(utter);
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          if (hkVoice) {
+            utter.voice = hkVoice;
+            utter.lang = hkVoice.lang;
+          } else {
+            utter.lang = 'zh-HK';
+          }
+          utter.rate = 1.05;
+          utter.pitch = 1.02;
+          utter.onerror = (ev) => {
+            if (ev.error === 'not-allowed') {
+              this.unlocked = false;
+              this.lastSpokenId = '';
+              this.pendingMc = { id: lineId, text };
+            }
+          };
+          if (synth.paused) {
+            synth.resume();
+          }
+          synth.speak(utter);
+        } catch {
+          // Speech synthesis may fail in headless/restricted browsers; fail silently
+        }
+      };
+
+      // Small delay avoids Chrome dropping utterances immediately after synth.cancel()
+      this.speakTimer = window.setTimeout(doSpeak, 40);
     } catch {
       // Speech synthesis may fail in headless/restricted browsers; fail silently
     }
