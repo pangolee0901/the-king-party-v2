@@ -108,6 +108,11 @@ import {
   reducePropTeam,
   tickPropTeam,
 } from './propTeamGames';
+import {
+  initTaikoDrum,
+  reduceTaikoDrum,
+  tickTaikoDrum,
+} from './taikoGame';
 
 export function initActiveGame(gameId: GameId, state: RoomState, now: number): RoomState {
   switch (gameId) {
@@ -133,6 +138,8 @@ export function initActiveGame(gameId: GameId, state: RoomState, now: number): R
       return initHoleWall(state, now);
     case 'mescla_board':
       return initMesclaBoard(state, now);
+    case 'taiko_drum':
+      return initTaikoDrum(state, now);
     case 'face_mimic':
       return initFaceMimic(state, now);
     case 'reverse_voice':
@@ -213,6 +220,8 @@ export function reduceActiveGame(
       return reduceHoleWall(state, g, playerId, op, payload, now);
     case 'mescla_board':
       return reduceMesclaBoard(state, g, playerId, op, payload, now);
+    case 'taiko_drum':
+      return reduceTaikoDrum(state, g, playerId, op, payload, now);
     case 'face_mimic':
       return reduceFaceMimic(state, g, playerId, op, payload, now);
     case 'reverse_voice':
@@ -286,6 +295,8 @@ export function tickActiveGame(state: RoomState, now: number): RoomState {
       return tickHoleWall(state, g, now);
     case 'mescla_board':
       return tickMesclaBoard(state, g, now);
+    case 'taiko_drum':
+      return tickTaikoDrum(state, g, now);
     case 'face_mimic':
       return tickFaceMimic(state, g, now);
     case 'reverse_voice':

@@ -16,6 +16,7 @@ export type CardPartyGameId =
 export type SensorPartyGameId =
   | 'hole_wall'
   | 'mescla_board'
+  | 'taiko_drum'
   | 'reverse_voice'
   | 'long_note'
   | 'decibel_sniper'
@@ -739,6 +740,36 @@ export interface MesclaBoardGameState {
   headline: string | null;
 }
 
+export type TaikoSongId = 'matsuri' | 'guren' | 'oni';
+
+export interface TaikoPlayerScore {
+  playerId: string;
+  playerName: string;
+  score: number;
+  combo: number;
+  maxCombo: number;
+  great: number;
+  good: number;
+  miss: number;
+  rolls: number;
+  lastHitKind?: 'don' | 'ka' | 'roll';
+  lastJudge?: 'GREAT' | 'GOOD' | 'MISS' | 'ROLL';
+  updatedAt: number;
+}
+
+export interface TaikoDrumGameState {
+  gameId: 'taiko_drum';
+  round: number;
+  songId: TaikoSongId;
+  durationSec: number; // ~60s
+  phase: 'SETUP' | 'COUNTDOWN' | 'PLAYING' | 'SETTLED';
+  countdownEndAt: number | null;
+  songStartedAt: number | null;
+  phaseDeadline: number | null;
+  scores: Record<string, TaikoPlayerScore>;
+  headline: string | null;
+}
+
 export type ActiveGameState =
   | TabooGameState
   | KingsCupGameState
@@ -750,6 +781,7 @@ export type ActiveGameState =
   | ColorSnapGameState
   | HoleWallGameState
   | MesclaBoardGameState
+  | TaikoDrumGameState
   | ReverseVoiceGameState
   | LongNoteGameState
   | DecibelSniperGameState

@@ -27,6 +27,7 @@ import {
   TvPropTeamStage,
 } from './TvNewGames';
 import { TvMesclaStage } from './TvMesclaStage';
+import { TvTaikoStage } from './TvTaikoStage';
 import {
   TvDecibelSniperStage,
   TvDontLaughStage,
@@ -75,6 +76,8 @@ export function TvActiveGameStage({ state, dispatch }: TvActiveGameStageProps) {
       return <TvHoleWallStage state={state} game={g} dispatch={dispatch} />;
     case 'mescla_board':
       return <TvMesclaStage state={state} game={g} dispatch={dispatch} />;
+    case 'taiko_drum':
+      return <TvTaikoStage state={state} game={g} dispatch={dispatch} />;
     case 'face_mimic':
       return <TvFaceMimicStage state={state} game={g} dispatch={dispatch} />;
     case 'reverse_voice':

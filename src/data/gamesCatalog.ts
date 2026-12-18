@@ -15,7 +15,7 @@ export interface GameCatalogItem {
 }
 
 export const CATEGORY_LABELS: Record<GameCategory | 'all', { label: string; emoji: string }> = {
-  all: { label: '全部 37 款', emoji: '✨' },
+  all: { label: '全部 38 款', emoji: '✨' },
   camera_mic: { label: '相機收音體感', emoji: '📸' },
   drinking: { label: '熱鬧酒 Game', emoji: '🍻' },
   interactive: { label: '全場互動搶答', emoji: '🤝' },
@@ -227,6 +227,23 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
       '每人獲派專屬顏色＋獨一無二圖案（唔怕撞色），然後將全場所有人部手機平放散開喺張枱面，每部手機即變上下兩格大棋盤！',
       '可自由切換 4 大模式：⚡ Rush 跨手機極速拍自己顏色（拍錯幫人加分！）、🤝 Hold 跨手機齊齊長按合作、🎵 Echo 記住顏色跳邊部機、⚔️ Duel 雙色閃電鬥快拍！',
       '全場手臂交錯跨枱狂拍笑爆全場！冠軍奪籌碼，最低分或出局者罰飲 1 杯！',
+    ],
+  },
+  {
+    id: 'taiko_drum',
+    title: '太鼓之達人・手機鼓棍節拍祭',
+    shortTitle: '太鼓達人',
+    category: 'camera_mic',
+    emoji: '🥁',
+    tagline: '手機變身陀螺儀真・鼓棍！直劈「咚」、側掃「咔」，跟住大電視 1 分鐘祭典樂曲狂揮爆打！',
+    minPlayers: 1,
+    durationLabel: '3-8 分鐘（每首 60 秒）',
+    drinkingLevel: 2,
+    needsProps: '每人部手機當鼓棍（陀螺儀揮動＋觸控雙支援）＋大電視喇叭',
+    introSteps: [
+      '揀好 1 分鐘祭典樂曲（普通／中級／達人 3 難度），全員喺手機撳一鍵解鎖陀螺儀，像揸鼓棍咁揸實部手機！',
+      '望住大電視 60fps 捲動譜面：🔴「咚」直劈向下揮動手機、🔵「咔」側掃揮動手機、🟡「連打」瘋狂亂揮（亦可切換純節拍歡樂模式唔分紅藍）！',
+      '手機零延遲即時判「良／可／不可」兼即時響鼓聲！60 秒完歌最高分封太鼓達人 (+5 籌碼)，包尾罰飲 1 杯！',
     ],
   },
   {

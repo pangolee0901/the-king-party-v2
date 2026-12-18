@@ -723,6 +723,78 @@
   pointer-events: none;
 }
 
+/* ==================== TAIKO DRUMSTICK RHYTHM GAME ==================== */
+
+.taiko-canvas-wrap {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(232, 184, 90, 0.45);
+  background: #131625;
+  padding: 6px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+
+.taiko-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
+.taiko-pads-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.taiko-pad {
+  min-height: 118px;
+  border-radius: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease, filter 0.08s ease;
+}
+
+.taiko-pad--don {
+  background: radial-gradient(circle at 50% 40%, #f87171 0%, #dc2626 75%);
+  box-shadow: 0 8px 22px rgba(239, 68, 68, 0.32);
+}
+
+.taiko-pad--ka {
+  background: radial-gradient(circle at 50% 40%, #38bdf8 0%, #0284c7 75%);
+  box-shadow: 0 8px 22px rgba(14, 165, 233, 0.32);
+}
+
+.taiko-pad--active,
+.taiko-pad:active {
+  transform: scale(0.95);
+  filter: brightness(1.25);
+}
+
+.taiko-pad-kanji {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.taiko-pad-sub {
+  font-size: 0.74rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+
 
 
 
