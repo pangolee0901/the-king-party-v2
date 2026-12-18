@@ -9,21 +9,30 @@ import { PARTY_TIMELINE_ITEMS } from '../data/gameContent';
 import { CATEGORY_LABELS, GAMES_CATALOG, getGameById } from '../data/gamesCatalog';
 import { useTvEngine } from '../hooks/useRoomConnection';
 import { soundEngine } from '../lib/audio';
-import type { GameCategory } from '../types/game';
+import type { GameCategory, RoomPlayMode } from '../types/game';
 
 interface TvViewProps {
   roomCode: string;
   initialPartyTitle: string;
   initialTeamCount: 2 | 3 | 4;
+  initialPlayMode?: RoomPlayMode;
   onBackHome: () => void;
 }
 
-export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHome }: TvViewProps) {
+export function TvView({
+  roomCode,
+  initialPartyTitle,
+  initialTeamCount,
+  initialPlayMode = 'vote',
+  onBackHome,
+}: TvViewProps) {
   const { state, status, onlineCount, transportMode, dispatchHostAction } = useTvEngine(
     roomCode,
     initialPartyTitle,
     initialTeamCount,
+    initialPlayMode,
   );
+  const isDirectMode = state.playMode === 'direct';
 
   const [voiceOn, setVoiceOn] = useState(true);
   const [audioUnlocked, setAudioUnlocked] = useState(() => soundEngine.isUnlocked());
@@ -120,6 +129,26 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
         </div>
 
         <div className="tv-actions">
+          <button
+            className={`btn btn-sm ${isDirectMode ? 'btn-cobalt' : 'btn-surface'}`}
+            onClick={() =>
+              dispatchHostAction({
+                type: 'SET_PLAY_MODE',
+                playMode: isDirectMode ? 'vote' : 'direct',
+              })
+            }
+            title="切換投票模式或直接開 Game 模式"
+          >
+            {isDirectMode ? '⚡ 直接開 Game' : '🗳️ 投票模式'}
+          </button>
+          {state.phase === 'PLAYING' && isDirectMode && (
+            <button
+              className="btn btn-gold btn-sm"
+              onClick={() => dispatchHostAction({ type: 'OPEN_GAME_PICKER' })}
+            >
+              🎮 換 Game
+            </button>
+          )}
           <button className="btn btn-surface btn-sm" onClick={() => setShowQrModal(true)}>
             📱 QR 入房
           </button>
@@ -233,20 +262,33 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
                   </p>
                 </div>
 
-                {playersList.length >= 1 && (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button
-                    className="btn btn-gold"
-                    onClick={() => dispatchHostAction({ type: 'START_TEAM_DRAFT' })}
+                    className="btn btn-cobalt"
+                    onClick={() => {
+                      if (!isDirectMode) {
+                        dispatchHostAction({ type: 'SET_PLAY_MODE', playMode: 'direct' });
+                      }
+                      dispatchHostAction({ type: 'OPEN_GAME_PICKER' });
+                    }}
                   >
-                    🎲 馬上自動平衡分組
+                    ⚡ 直接揀 Game 開波（免投票）
                   </button>
-                )}
+                  {playersList.length >= 1 && (
+                    <button
+                      className="btn btn-gold"
+                      onClick={() => dispatchHostAction({ type: 'START_TEAM_DRAFT' })}
+                    >
+                      🎲 馬上自動平衡分組
+                    </button>
+                  )}
+                </div>
               </div>
 
               {playersList.length === 0 ? (
                 <div className="surface-inset" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
                   <div style={{ fontSize: '2.5rem', marginBottom: 8 }}>📱✨</div>
-                  仲未有玩家掃描入房，快啲拎起手機掃左邊 QR Code 或者撳「模擬新玩家」測試！
+                  仲未有玩家掃描入房，快啲拎起手機掃左邊 QR Code、撳「模擬新玩家」，或者直接撳上面「⚡ 直接揀 Game 開波」！
                 </div>
               ) : (
                 <div className="player-tile-grid">
@@ -276,12 +318,12 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 className="display-heading" style={{ fontSize: '1.8rem' }}>🎲 AI 司儀平衡分隊完成！</h2>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <CountdownBadge deadline={state.phaseDeadline} prefix="即將入投票 " />
+                <CountdownBadge deadline={state.phaseDeadline} prefix="即將入大廳 " />
                 <button
                   className="btn btn-gold btn-sm"
                   onClick={() => dispatchHostAction({ type: 'SKIP_INTRO' })}
                 >
-                  ➡️ 馬上投票揀 Game
+                  {isDirectMode ? '⚡ 馬上直接揀 Game' : '➡️ 馬上投票揀 Game'}
                 </button>
               </div>
             </div>
@@ -312,18 +354,33 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
           <div className="surface-card game-stage-panel">
             <div className="game-stage-head">
               <div>
-                <h2 className="display-heading" style={{ fontSize: '1.7rem' }}>🗳️ 全場手機投票揀下隻 Game</h2>
+                <h2 className="display-heading" style={{ fontSize: '1.7rem' }}>
+                  {isDirectMode ? '⚡ 自由點玩大廳（免投票・即刻開波）' : '🗳️ 全場手機投票揀下隻 Game'}
+                </h2>
                 <p style={{ color: 'var(--text-secondary)' }}>
-                  已投票：{Object.keys(state.gameVotes).length} / {playersList.length} 人（投「系統隨機盲盒」或者過半數同款即開波！）
+                  {isDirectMode
+                    ? '直接喺大電視或者任何一部手機點選想玩嘅 Game，無需投票、即刻開始！'
+                    : `已投票：${Object.keys(state.gameVotes).length} / ${playersList.length} 人（投「系統隨機盲盒」或者過半數同款即開波！）`}
                 </p>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <CountdownBadge deadline={state.phaseDeadline} prefix="投票倒數 " />
+                {!isDirectMode && <CountdownBadge deadline={state.phaseDeadline} prefix="投票倒數 " />}
+                <button
+                  className="btn btn-surface btn-sm"
+                  onClick={() =>
+                    dispatchHostAction({
+                      type: 'SET_PLAY_MODE',
+                      playMode: isDirectMode ? 'vote' : 'direct',
+                    })
+                  }
+                >
+                  {isDirectMode ? '🗳️ 切返投票模式' : '⚡ 改為直接開 Game'}
+                </button>
                 <button
                   className="btn btn-gold btn-sm"
                   onClick={() => dispatchHostAction({ type: 'VOTE_GAME', choice: 'RANDOM' })}
                 >
-                  🎲 系統隨機開一隻
+                  🎲 {isDirectMode ? '隨機即開一隻' : '系統隨機開一隻'}
                 </button>
               </div>
             </div>
@@ -347,14 +404,42 @@ export function TvView({ roomCode, initialPartyTitle, initialTeamCount, onBackHo
                   <div
                     key={g.id}
                     className={`surface-inset vote-game-card ${count > 0 ? 'vote-game-card--leading' : ''}`}
+                    style={isDirectMode ? { cursor: 'pointer' } : undefined}
+                    onClick={
+                      isDirectMode
+                        ? () =>
+                            dispatchHostAction({
+                              type: 'LAUNCH_GAME_DIRECT',
+                              gameId: g.id,
+                              skipIntro: true,
+                            })
+                        : undefined
+                    }
                   >
-                    {count > 0 && <span className="vote-count-pill">{count} 票</span>}
+                    {!isDirectMode && count > 0 && <span className="vote-count-pill">{count} 票</span>}
                     <div style={{ fontSize: '1.6rem' }}>{g.emoji}</div>
                     <h3 style={{ fontSize: '1.08rem', fontWeight: 800 }}>{g.title}</h3>
                     <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>{g.tagline}</p>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 'auto' }}>
                       {g.durationLabel} ｜ {'🍻'.repeat(g.drinkingLevel)}
                     </div>
+                    {isDirectMode && (
+                      <button
+                        type="button"
+                        className="btn btn-gold btn-sm btn-block"
+                        style={{ marginTop: 8 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          dispatchHostAction({
+                            type: 'LAUNCH_GAME_DIRECT',
+                            gameId: g.id,
+                            skipIntro: true,
+                          });
+                        }}
+                      >
+                        ▶️ 即刻開波
+                      </button>
+                    )}
                   </div>
                 );
               })}

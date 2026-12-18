@@ -105,8 +105,8 @@ function resolveIntroSongJudging(state: RoomState, game: IntroSongGameState, now
   }
 
   const outcome = isCorrect
-    ? `✅ 全場認證 ${fastest.playerName} 估中 ${game.mode === 'external' ? '呢首歌' : answerText}！團隊 +3 籌碼！`
-    : `❌ ${fastest.playerName} 搶錯／唱錯！罰飲 1 杯！${game.mode === 'external' ? '' : `正確答案：${answerText}`}`;
+    ? `✅ 全場認證 ${fastest.playerName} 估中歌名 ${game.mode === 'external' ? '' : answerText}！團隊 +3 籌碼！`
+    : `❌ ${fastest.playerName} 估錯歌名！罰飲 1 杯！${game.mode === 'external' ? '' : `正確答案：${answerText}`}`;
 
   const nextGame: IntroSongGameState = {
     ...game,
@@ -131,7 +131,7 @@ export function reduceIntroSong(
     const pl = String(payload.playlist || 'all') as IntroSongGameState['playlist'];
     const valid = ['all', 'cantopop', 'new_hk', 'mandarin_anime'].includes(pl) ? pl : 'all';
     const nextGame = buildRound(game.round, valid, game.mode, [], game.playNonce + 1);
-    return sayMc({ ...state, activeGame: nextGame }, '已切換歌單並抽出新歌，準備聽 3 秒前奏！', 'calm', now);
+    return sayMc({ ...state, activeGame: nextGame }, '已切換歌單並抽出新歌，準備聽 3 秒前奏估歌名！', 'calm', now);
   }
 
   if (op === 'TOGGLE_MODE') {
@@ -150,7 +150,7 @@ export function reduceIntroSong(
     return sayMc(
       { ...state, activeGame: nextGame },
       nextMode === 'external'
-        ? '已轉用外播 Spotify / YouTube 模式！現場播歌前奏，全員手機搶咪！'
+        ? '已轉用外播 Spotify / YouTube 模式！現場播前奏，全員手機搶答估歌名！'
         : '已切返系統內置 3 秒原聲前奏模式！',
       'calm',
       now,
@@ -176,7 +176,7 @@ export function reduceIntroSong(
       judgeVotes: {},
       phaseDeadline: null,
     };
-    return sayMc({ ...state, activeGame: nextGame }, '重新打開搶答閘口，繼續聽前奏！', 'hype', now);
+    return sayMc({ ...state, activeGame: nextGame }, '重新打開搶答閘口，繼續聽前奏估歌名！', 'hype', now);
   }
 
   if (op === 'BUZZ') {
@@ -201,7 +201,7 @@ export function reduceIntroSong(
       next = emitCue(next, 'buzz', now);
       next = sayMc(
         next,
-        `叮咚！${actor.name} 最快搶到咪！即刻講歌名或者唱兩句副歌，全場手機做裁判！`,
+        `叮咚！${actor.name} 最快搶到！快啲大聲講出歌名（唔使唱歌詞），全場手機做裁判！`,
         'warning',
         now,
       );

@@ -19,6 +19,8 @@ import {
   TvSongQuizStage,
 } from './TvInteractiveGames';
 import {
+  TvCardPartyStage,
+  TvColorSnapStage,
   TvDrawFriendsStage,
   TvIntroSongStage,
   TvMemoryPokerStage,
@@ -45,12 +47,20 @@ export function TvActiveGameStage({ state, dispatch }: TvActiveGameStageProps) {
       return <TvNhieStage state={state} game={g} dispatch={dispatch} />;
     case 'card_ridethebus':
       return <TvRideTheBusStage state={state} game={g} dispatch={dispatch} />;
+    case 'card_slap':
+    case 'card_horse':
+    case 'card_pyramid':
+    case 'card_liar':
+    case 'card_killer':
+      return <TvCardPartyStage state={state} game={g} dispatch={dispatch} />;
     case 'headsup':
       return <TvHeadsUpStage state={state} game={g} dispatch={dispatch} />;
     case 'intro_song':
       return <TvIntroSongStage state={state} game={g} dispatch={dispatch} />;
     case 'draw_friends':
       return <TvDrawFriendsStage state={state} game={g} dispatch={dispatch} />;
+    case 'color_snap':
+      return <TvColorSnapStage state={state} game={g} dispatch={dispatch} />;
     case 'songquiz':
       return <TvSongQuizStage state={state} game={g} dispatch={dispatch} />;
     case 'blind10':

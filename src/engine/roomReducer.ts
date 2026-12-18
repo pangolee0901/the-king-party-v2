@@ -6,6 +6,7 @@ import type {
   CoGovActionType,
   GameId,
   Player,
+  RoomPlayMode,
   RoomState,
 } from '../types/game';
 import { initActiveGame, reduceActiveGame, tickActiveGame } from './games';
@@ -24,12 +25,14 @@ export function createInitialRoomState(
   partyTitle = '今夜無醉不歸派對局',
   teamCount: 2 | 3 | 4 = 2,
   now = Date.now(),
+  playMode: RoomPlayMode = 'vote',
 ): RoomState {
   return {
     version: 1,
     roomCode,
     partyTitle: partyTitle.trim() || '今夜無醉不歸派對局',
     createdAt: now,
+    playMode,
     phase: 'LOBBY',
     phaseStartedAt: now,
     phaseDeadline: null,
@@ -163,19 +166,32 @@ function tallyGameVotesAndProceed(state: RoomState, now: number, reason: string)
 
 function executeCoGov(state: RoomState, type: CoGovActionType, now: number): RoomState {
   if (type === 'END_GAME') {
+    const isDirect = state.playMode === 'direct';
     let next: RoomState = {
       ...state,
       phase: 'GAME_VOTE',
       phaseStartedAt: now,
-      phaseDeadline: now + 35000,
+      phaseDeadline: isDirect ? null : now + 35000,
       activeGame: null,
       selectedGameId: null,
       gameVotes: {},
       coGov: null,
     };
     next = emitCue(next, 'gavel', now);
-    next = pushLog(next, '🗳️ 全場共治通過：結束當前遊戲，返大廳重新投票', 'cogov', now);
-    next = sayMc(next, '全場過半數通過提早結束本局！請大家喺手機投票揀下一隻 Game！', 'calm', now);
+    next = pushLog(
+      next,
+      isDirect ? '🗳️ 全場共治通過：結束當前遊戲，返遊戲選單直接揀下一隻' : '🗳️ 全場共治通過：結束當前遊戲，返大廳重新投票',
+      'cogov',
+      now,
+    );
+    next = sayMc(
+      next,
+      isDirect
+        ? '全場過半數通過提早結束本局！可以直接揀下一隻 Game 即刻開波！'
+        : '全場過半數通過提早結束本局！請大家喺手機投票揀下一隻 Game！',
+      'calm',
+      now,
+    );
     return next;
   }
 
@@ -346,6 +362,82 @@ export function processRoomAction(state: RoomState, envelope: ActionEnvelope, no
       return transitionToTeamDraft(state, teamCount, now);
     }
 
+    case 'SET_PLAY_MODE': {
+      const nextMode = action.playMode;
+      const nextDeadline =
+        state.phase === 'GAME_VOTE' ? (nextMode === 'direct' ? null : now + 35000) : state.phaseDeadline;
+      let next: RoomState = {
+        ...state,
+        playMode: nextMode,
+        phaseDeadline: nextDeadline,
+        gameVotes: nextMode === 'direct' ? {} : state.gameVotes,
+      };
+      next = sayMc(
+        next,
+        nextMode === 'direct'
+          ? '已切換為「直接開 Game 模式」！唔使每局投票，大電視或手機點邊隻即刻開波！'
+          : '已切換為「全場投票模式」！每局由大家手機投票揀下一隻 Game！',
+        'calm',
+        now,
+      );
+      return next;
+    }
+
+    case 'OPEN_GAME_PICKER': {
+      const hasUnassigned = Object.values(state.players).some((p) => !p.teamId);
+      const balanced = hasUnassigned
+        ? autoBalanceTeams(state.players, state.teamCount, state.teams)
+        : { teams: state.teams, players: state.players };
+      const isDirect = state.playMode === 'direct';
+      let next: RoomState = {
+        ...state,
+        teams: balanced.teams,
+        players: balanced.players,
+        phase: 'GAME_VOTE',
+        phaseStartedAt: now,
+        phaseDeadline: isDirect ? null : now + 35000,
+        activeGame: null,
+        selectedGameId: null,
+        gameVotes: {},
+        lastSummary: null,
+        coGov: null,
+      };
+      next = emitCue(next, 'card', now);
+      next = sayMc(
+        next,
+        isDirect
+          ? '已經進入自由選遊戲大廳！唔使投票，點邊隻 Game 即刻開波！'
+          : '返到遊戲投票大廳！大家喺手機揀下一隻想玩嘅 Game！',
+        'hype',
+        now,
+      );
+      return next;
+    }
+
+    case 'LAUNCH_GAME_DIRECT': {
+      const meta = getGameById(action.gameId);
+      if (!meta) return state;
+      const hasUnassigned = Object.values(state.players).some((p) => !p.teamId);
+      const balanced = hasUnassigned
+        ? autoBalanceTeams(state.players, state.teamCount, state.teams)
+        : { teams: state.teams, players: state.players };
+      const base: RoomState = {
+        ...state,
+        teams: balanced.teams,
+        players: balanced.players,
+        selectedGameId: meta.id,
+        gameVotes: {},
+        coGov: null,
+        lastSummary: null,
+      };
+      if (action.skipIntro === false) {
+        return startGameIntro(base, meta.id, '直接點選開局', now);
+      }
+      let next = launchActiveGame(base, now);
+      next = pushLog(next, `⚡ 直接開波：${meta.emoji} 《${meta.title}》`, 'game', now);
+      return next;
+    }
+
     case 'SWITCH_TEAM': {
       const p = state.players[playerId];
       if (!p || !state.teams.some((t) => t.id === action.targetTeamId)) return state;
@@ -373,6 +465,16 @@ export function processRoomAction(state: RoomState, envelope: ActionEnvelope, no
 
     case 'VOTE_GAME': {
       if (state.phase !== 'GAME_VOTE' && state.phase !== 'TEAM_DRAFT') return state;
+      if (state.playMode === 'direct') {
+        const pickedId: GameId =
+          action.choice === 'RANDOM' ? pickRandom(GAMES_CATALOG).id : action.choice;
+        return processRoomAction(
+          state,
+          { ...envelope, action: { type: 'LAUNCH_GAME_DIRECT', gameId: pickedId, skipIntro: true } },
+          now,
+        );
+      }
+
       const base: RoomState =
         state.phase === 'TEAM_DRAFT'
           ? {
@@ -409,12 +511,13 @@ export function processRoomAction(state: RoomState, envelope: ActionEnvelope, no
     }
 
     case 'SKIP_INTRO': {
+      const isDirect = state.playMode === 'direct';
       if (state.phase === 'TEAM_DRAFT') {
         return {
           ...state,
           phase: 'GAME_VOTE',
           phaseStartedAt: now,
-          phaseDeadline: now + 35000,
+          phaseDeadline: isDirect ? null : now + 35000,
           gameVotes: {},
         };
       }
@@ -423,7 +526,7 @@ export function processRoomAction(state: RoomState, envelope: ActionEnvelope, no
           ...state,
           phase: 'GAME_VOTE',
           phaseStartedAt: now,
-          phaseDeadline: now + 35000,
+          phaseDeadline: isDirect ? null : now + 35000,
           gameVotes: {},
           lastSummary: null,
         };
@@ -440,18 +543,24 @@ export function processRoomAction(state: RoomState, envelope: ActionEnvelope, no
     }
 
     case 'RETURN_TO_VOTE': {
+      const isDirect = state.playMode === 'direct';
       let next: RoomState = {
         ...state,
         phase: 'GAME_VOTE',
         phaseStartedAt: now,
-        phaseDeadline: now + 35000,
+        phaseDeadline: isDirect ? null : now + 35000,
         activeGame: null,
         selectedGameId: null,
         gameVotes: {},
         lastSummary: null,
         coGov: null,
       };
-      next = sayMc(next, '返到大廳投票區！大家揀下隻想玩嘅 Game 啦！', 'hype', now);
+      next = sayMc(
+        next,
+        isDirect ? '返到自由選遊戲大廳！直接點邊隻 Game 即刻開波！' : '返到大廳投票區！大家揀下隻想玩嘅 Game 啦！',
+        'hype',
+        now,
+      );
       return next;
     }
 
@@ -588,18 +697,26 @@ export function processRoomTick(state: RoomState, now = Date.now()): RoomState {
   }
 
   if (next.phase === 'TEAM_DRAFT' && next.phaseDeadline && now >= next.phaseDeadline) {
+    const isDirect = next.playMode === 'direct';
     next = {
       ...next,
       phase: 'GAME_VOTE',
       phaseStartedAt: now,
-      phaseDeadline: now + 35000,
+      phaseDeadline: isDirect ? null : now + 35000,
       gameVotes: {},
     };
-    next = sayMc(next, '請大家望住手機揀今晚玩邊隻 Game，或者投「系統隨機抽」！', 'hype', now);
+    next = sayMc(
+      next,
+      isDirect
+        ? '分隊完成！直接點選任何一隻 Game 即刻開波！'
+        : '請大家望住手機揀今晚玩邊隻 Game，或者投「系統隨機抽」！',
+      'hype',
+      now,
+    );
     return next;
   }
 
-  if (next.phase === 'GAME_VOTE' && next.phaseDeadline && now >= next.phaseDeadline) {
+  if (next.phase === 'GAME_VOTE' && next.playMode !== 'direct' && next.phaseDeadline && now >= next.phaseDeadline) {
     return tallyGameVotesAndProceed(next, now, '投票時間到');
   }
 
@@ -624,15 +741,21 @@ export function processRoomTick(state: RoomState, now = Date.now()): RoomState {
   }
 
   if (next.phase === 'GAME_SUMMARY' && next.phaseDeadline && now >= next.phaseDeadline) {
+    const isDirect = next.playMode === 'direct';
     next = {
       ...next,
       phase: 'GAME_VOTE',
       phaseStartedAt: now,
-      phaseDeadline: now + 35000,
+      phaseDeadline: isDirect ? null : now + 35000,
       gameVotes: {},
       lastSummary: null,
     };
-    next = sayMc(next, '準備下一輪狂歡！大家喺手機投票揀下隻 Game！', 'hype', now);
+    next = sayMc(
+      next,
+      isDirect ? '返到自由選遊戲大廳！直接揀下一隻想玩嘅 Game！' : '準備下一輪狂歡！大家喺手機投票揀下隻 Game！',
+      'hype',
+      now,
+    );
     return next;
   }
 

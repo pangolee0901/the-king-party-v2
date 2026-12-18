@@ -280,19 +280,26 @@ export function PlayerView({ roomCode, onBackHome }: PlayerViewProps) {
           </div>
         )}
 
-        {/* Phase 3: GAME_VOTE */}
+        {/* Phase 3: GAME_VOTE / DIRECT PICKER */}
         {state.phase === 'GAME_VOTE' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong>🗳️ 投票揀下一隻 Game</strong>
-              <CountdownBadge deadline={state.phaseDeadline} />
+              <strong>
+                {state.playMode === 'direct' ? '⚡ 直接開 Game（點邊隻即開）' : '🗳️ 投票揀下一隻 Game'}
+              </strong>
+              {state.playMode !== 'direct' && <CountdownBadge deadline={state.phaseDeadline} />}
             </div>
 
             <button
               className={`btn btn-block ${myVote === 'RANDOM' ? 'btn-gold' : 'btn-cobalt'}`}
               onClick={() => void sendAction({ type: 'VOTE_GAME', choice: 'RANDOM' })}
             >
-              🎲 {myVote === 'RANDOM' ? '已投：系統隨機盲盒！' : '懶得揀？投「系統隨機盲盒」'}
+              🎲{' '}
+              {state.playMode === 'direct'
+                ? '懶得揀？隨機即開一隻 Game！'
+                : myVote === 'RANDOM'
+                  ? '已投：系統隨機盲盒！'
+                  : '懶得揀？投「系統隨機盲盒」'}
             </button>
 
             <div className="mobile-cat-tabs">
@@ -320,11 +327,15 @@ export function PlayerView({ roomCode, onBackHome }: PlayerViewProps) {
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{g.tagline}</div>
                   </div>
                   <button
-                    className={`btn btn-sm ${picked ? 'btn-gold' : 'btn-surface'}`}
+                    className={`btn btn-sm ${state.playMode === 'direct' || picked ? 'btn-gold' : 'btn-surface'}`}
                     style={{ flexShrink: 0 }}
-                    onClick={() => void sendAction({ type: 'VOTE_GAME', choice: g.id })}
+                    onClick={() =>
+                      state.playMode === 'direct'
+                        ? void sendAction({ type: 'LAUNCH_GAME_DIRECT', gameId: g.id, skipIntro: true })
+                        : void sendAction({ type: 'VOTE_GAME', choice: g.id })
+                    }
                   >
-                    {picked ? '✅ 已投' : '投佢'} ({count})
+                    {state.playMode === 'direct' ? '▶️ 開波' : picked ? `✅ 已投 (${count})` : `投佢 (${count})`}
                   </button>
                 </div>
               );

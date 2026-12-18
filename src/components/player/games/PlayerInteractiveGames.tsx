@@ -137,16 +137,14 @@ export function PlayerSongQuizControls({ game, playerId, sendAction }: PlayerGam
   return (
     <div className="surface-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <strong>🎤 極速搶答大戰・第 {game.round} 題</strong>
-        <button
-          className="btn btn-surface btn-sm"
-          onClick={() => void sendAction({ type: 'GAME_ACTION', gameId: 'songquiz', op: 'TOGGLE_MODE' })}
-        >
-          {game.mode === 'builtin' ? '轉外播歌模式' : '轉系統題庫'}
-        </button>
+        <strong>🎤 Emoji 估歌仔・第 {game.round} 首</strong>
+        <CountdownBadge deadline={game.phaseDeadline} />
       </div>
 
-      <div className="surface-inset" style={{ padding: 12, textAlign: 'center', fontWeight: 700 }}>
+      <div
+        className="surface-inset"
+        style={{ padding: 16, textAlign: 'center', fontWeight: 800, fontSize: '2rem', letterSpacing: '0.08em' }}
+      >
         {game.cluePrompt}
       </div>
 
@@ -155,7 +153,7 @@ export function PlayerSongQuizControls({ game, playerId, sendAction }: PlayerGam
           className="mega-buzzer-btn"
           onClick={() => void sendAction({ type: 'GAME_ACTION', gameId: 'songquiz', op: 'BUZZ' })}
         >
-          🚨 搶答！
+          🚨 估到歌名・搶答！
         </button>
       )}
 
@@ -164,14 +162,14 @@ export function PlayerSongQuizControls({ game, playerId, sendAction }: PlayerGam
           {iAmFastest ? (
             <div className="surface-inset" style={{ padding: 18, textAlign: 'center', borderColor: 'var(--accent-gold)' }}>
               <div style={{ fontSize: '1.3rem', fontWeight: 900, color: 'var(--accent-gold-strong)' }}>
-                🏆 你最快搶到！快啲大聲講答案！
+                🏆 你最快搶到！快啲大聲講出歌名！
               </div>
               <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>等待全場大家喺手機認證你答啱定答錯…</p>
             </div>
           ) : (
             <>
               <div style={{ textAlign: 'center', fontWeight: 800 }}>
-                {fastest?.playerName} 搶到咪！大家一齊做裁判：
+                {fastest?.playerName} 搶到咪！講啱歌名定罰飲？
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <button
@@ -207,12 +205,19 @@ export function PlayerSongQuizControls({ game, playerId, sendAction }: PlayerGam
       )}
 
       {game.status === 'REVEALED' && (
-        <button
-          className="btn btn-gold btn-block"
-          onClick={() => void sendAction({ type: 'GAME_ACTION', gameId: 'songquiz', op: 'NEXT_ROUND' })}
-        >
-          ➡️ 下一題
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="surface-inset" style={{ padding: 12, textAlign: 'center' }}>
+            <strong style={{ color: 'var(--accent-gold-strong)', fontSize: '1.08rem' }}>
+              唯一正確歌名：{game.answer}
+            </strong>
+          </div>
+          <button
+            className="btn btn-gold btn-block"
+            onClick={() => void sendAction({ type: 'GAME_ACTION', gameId: 'songquiz', op: 'NEXT_ROUND' })}
+          >
+            ➡️ 下一首 Emoji
+          </button>
+        </div>
       )}
     </div>
   );

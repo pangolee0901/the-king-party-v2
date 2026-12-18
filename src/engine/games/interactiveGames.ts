@@ -244,7 +244,7 @@ export function initSongQuiz(state: RoomState, now: number): RoomState {
   next = emitCue(next, 'buzz', now);
   next = sayMc(
     next,
-    `極速搶答大戰第 1 題：${game.clueTitle}！${game.cluePrompt} 搶答閘口已經打開！`,
+    `Emoji 估歌仔第 1 題！睇住大電視組 Emoji 估唯一指定歌名，搶答閘口已經打開！`,
     'hype',
     now,
   );
@@ -366,15 +366,15 @@ export function reduceSongQuiz(
   }
 
   if (op === 'NEXT_ROUND') {
-    const nextGame = createQuizRound(game.round + 1, game.mode, game.questionId, now);
+    const nextGame = createQuizRound(game.round + 1, 'builtin', game.questionId, now);
     let next: RoomState = { ...state, activeGame: nextGame };
     next = emitCue(next, 'buzz', now);
-    next = sayMc(next, `第 ${nextGame.round} 題：${nextGame.cluePrompt} 搶答閘口再開！`, 'hype', now);
+    next = sayMc(next, `Emoji 估歌仔第 ${nextGame.round} 題！快啲睇住大電視組 Emoji 搶答歌名！`, 'hype', now);
     return next;
   }
 
   if (op === 'FINISH') {
-    return finishGameToSummary(state, 'songquiz', `極速搶答大戰完成 ${game.round} 題比拼！`, [], now);
+    return finishGameToSummary(state, 'songquiz', `Emoji 估歌仔完成 ${game.round} 題比拼！`, [], now);
   }
 
   return state;
@@ -404,9 +404,9 @@ export function tickSongQuiz(state: RoomState, game: SongQuizGameState, now: num
       ...game,
       status: 'REVEALED',
       phaseDeadline: now + 6000,
-      lastOutcome: `無人搶到，開估答案係：${game.answer}`,
+      lastOutcome: `無人搶到，唯一正確歌名係：${game.answer}`,
     };
-    return sayMc({ ...state, activeGame: nextGame }, `無人搶答！正確答案係 ${game.answer}！`, 'calm', now);
+    return sayMc({ ...state, activeGame: nextGame }, `無人搶答！正確歌名係 ${game.answer}！`, 'calm', now);
   }
 
   if (game.status === 'JUDGING') {
@@ -414,10 +414,10 @@ export function tickSongQuiz(state: RoomState, game: SongQuizGameState, now: num
   }
 
   if (game.status === 'REVEALED') {
-    const nextGame = createQuizRound(game.round + 1, game.mode, game.questionId, now);
+    const nextGame = createQuizRound(game.round + 1, 'builtin', game.questionId, now);
     let next: RoomState = { ...state, activeGame: nextGame };
     next = emitCue(next, 'buzz', now);
-    next = sayMc(next, `下一題（第 ${nextGame.round} 題）：${nextGame.cluePrompt}`, 'hype', now);
+    next = sayMc(next, `下一題 Emoji 估歌仔（第 ${nextGame.round} 題）已經準備好！`, 'hype', now);
     return next;
   }
 

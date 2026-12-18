@@ -1,4 +1,4 @@
-import type { PlayingCardData, PropTeamGameId, RaceHorse } from '../types/game';
+import type { CardPartyGameId, PlayingCardData, PropTeamGameId, RaceHorse } from '../types/game';
 
 export const TEAM_TEMPLATES = [
   { id: 'blue', name: '藍鯨隊', emoji: '🐋', color: '#38bdf8' },
@@ -202,123 +202,203 @@ export interface SongQuizQuestion {
 export const SONGQUIZ_QUESTIONS: SongQuizQuestion[] = [
   {
     id: 'sq1',
-    title: '廣東歌接歌詞',
-    prompt: '「誰能憑愛意要＿＿＿＿私有～」',
-    hint1: '陳奕迅經典 K 歌，講日本一座山',
-    hint2: '4 個字，第一隻字係「富」',
-    answer: '《富士山下》（富士山）',
+    title: 'Emoji 估歌名',
+    prompt: '🗻 ❄️ ⬇️ 💔',
+    hint1: '陳奕迅經典廣東歌（4 字歌名）',
+    hint2: '講日本最出名嗰座山下面',
+    answer: '《富士山下》',
   },
   {
     id: 'sq2',
-    title: 'Emoji 估廣東歌',
-    prompt: '💔 🌧️ 🌃 🚕',
-    hint1: '張學友／或者經典失戀落雨夜金曲，講坐車離開',
-    hint2: '許志安名曲：《＿＿＿》（唔止一首，睇下邊個答到最貼切！）',
-    answer: '《爛泥》/《分手總要在雨天》/《雨夜的浪漫》',
+    title: 'Emoji 估歌名',
+    prompt: '🌸 🌳 ⬇️ 💌',
+    hint1: '張敬軒經典廣東歌（4 字歌名）',
+    hint2: '第一隻字係「櫻」',
+    answer: '《櫻花樹下》',
   },
   {
     id: 'sq3',
-    title: '廣東歌接歌詞',
-    prompt: '「如若全世界都變了＿＿，還有你這對眼睛～」',
-    hint1: '陳奕迅 2003 年大熱金曲，講時間流逝',
-    hint2: '兩個字：十＿＿／＿＿年',
-    answer: '《十年》（《明年今日》姊妹作，或者講出「暗」/「十年」）',
+    title: 'Emoji 估歌名',
+    prompt: '🌊 🌌 🕊️ 🎸',
+    hint1: 'Beyond 殿堂級廣東歌（4 字歌名）',
+    hint2: '形容大海好闊、天空好大',
+    answer: '《海闊天空》',
   },
   {
     id: 'sq4',
-    title: '周星馳電影金句',
-    prompt: '「做人如果冇夢想，同＿＿＿＿＿＿＿有咩分別呀？」',
-    hint1: '出自電影《少林足球》經典對白',
-    hint2: '一種曬乾咗嘅魚',
-    answer: '「一條鹹魚」',
-  },
-  {
-    id: 'sq5',
-    title: '廣東歌極速估歌名',
-    prompt: '「我應該在車底，不應該在車裡……」',
-    hint1: '阿杜經典苦情歌',
-    hint2: '歌名有三個字，講汽車相關',
-    answer: '《他一定很愛你》',
-  },
-  {
-    id: 'sq6',
-    title: '廣東歌接歌詞',
-    prompt: '「就算你壯闊胸膛，不敵＿＿＿＿＿……」',
-    hint1: '楊千嬅 K 場必點，《姊妹》同《小城大事》同年代',
-    hint2: '出自《可惜我是水瓶座》下一句定《野孩子》？',
-    answer: '《野孩子》：「就算你壯闊胸膛，不敵天氣」（或《姊妹》／《少女的祈禱》）',
-  },
-  {
-    id: 'sq7',
-    title: 'Emoji 估香港電影',
-    prompt: '🕵️‍♂️ 📱 🏢 🔫',
-    hint1: '梁朝偉同劉德華天台經典對峙',
-    hint2: '「對唔住，我係差人。」',
-    answer: '《無間道》',
-  },
-  {
-    id: 'sq8',
-    title: '廣東歌估歌名',
-    prompt: '「記憶無論再輕，輕不過＿＿＿＿」',
-    hint1: 'MC 張天賦大熱爆紅情歌',
-    hint2: '四字歌名，講兩個人分開嘅距離或時間',
-    answer: '《記憶棉》',
-  },
-  {
-    id: 'sq9',
-    title: '香港常識快問快答',
-    prompt: '港鐵荃灣線一共有幾多個車站？（講出大約數字誤差 1 個内都算啱）',
-    hint1: '由中環去到荃灣',
-    hint2: '15 至 18 個之間',
-    answer: '16 個車站',
-  },
-  {
-    id: 'sq10',
-    title: '廣東歌接歌詞',
-    prompt: '「還記得櫻花正開，還未懂跟你＿＿＿……」',
-    hint1: '張敬軒必唱神曲',
-    hint2: '兩個字：示＿',
-    answer: '《櫻花樹下》（還未懂跟你示愛）',
-  },
-  {
-    id: 'sq11',
-    title: 'Emoji 估廣東歌',
-    prompt: '🎡 🌅 ⏳ 💑',
-    hint1: 'Eason 講坐摩天輪睇盡人生起跌',
-    hint2: '四字歌名，開頭係「天佑」？唔係，係「幸福＿＿＿＿」！',
+    title: 'Emoji 估歌名',
+    prompt: '🎡 😊 🌅 💑',
+    hint1: '陳奕迅經典廣東歌（5 字歌名）',
+    hint2: '講一種令人感覺幸福嘅機動遊戲',
     answer: '《幸福摩天輪》',
   },
   {
+    id: 'sq5',
+    title: 'Emoji 估歌名',
+    prompt: '🧠 💭 ☁️ 🛏️',
+    hint1: 'MC 張天賦爆紅廣東歌（3 字歌名）',
+    hint2: '一種枕頭／床褥物料',
+    answer: '《記憶棉》',
+  },
+  {
+    id: 'sq6',
+    title: 'Emoji 估歌名',
+    prompt: '🌌 🔧 👨‍🔧 💫',
+    hint1: 'Dear Jane 大熱廣東歌（5 字歌名）',
+    hint2: '喺太空幫人整嘢嘅職業',
+    answer: '《銀河修理員》',
+  },
+  {
+    id: 'sq7',
+    title: 'Emoji 估歌名',
+    prompt: '🚲 👨‍👦 🌇',
+    hint1: '陳奕迅父子情經典（2 字歌名）',
+    hint2: '兩個轆要踩嘅交通工具',
+    answer: '《單車》',
+  },
+  {
+    id: 'sq8',
+    title: 'Emoji 估歌名',
+    prompt: '💌 🎈 🗼 💑',
+    hint1: '周杰倫甜蜜國語歌（4 字歌名）',
+    hint2: '表白＋會飛上天嘅波波',
+    answer: '《告白氣球》',
+  },
+  {
+    id: 'sq9',
+    title: 'Emoji 估歌名',
+    prompt: '🌾 👃 🏡 🎵',
+    hint1: '周杰倫經典國語歌（2 字歌名）',
+    hint2: '田入面種出嚟嘅香味',
+    answer: '《稻香》',
+  },
+  {
+    id: 'sq10',
+    title: 'Emoji 估歌名',
+    prompt: '🫧 🌈 💔 🎤',
+    hint1: 'G.E.M. 鄧紫棋代表作（2 字歌名）',
+    hint2: '陽光下面彩色、一篤就穿',
+    answer: '《泡沫》',
+  },
+  {
+    id: 'sq11',
+    title: 'Emoji 估歌名',
+    prompt: '👧 🙏 🚦 ❤️',
+    hint1: '楊千嬅經典廣東歌（5 字歌名）',
+    hint2: '女仔喺紅綠燈前面許願祈求',
+    answer: '《少女的祈禱》',
+  },
+  {
     id: 'sq12',
-    title: '廣東歌估歌手',
-    prompt: '「其實我再去愛惜你又有何用，難道這次我抱緊你未必落空……」',
-    hint1: '林家謙曲詞唱作，講一個人嘅孤單',
-    hint2: '五字歌名，講「一人之境」定「時光倒流一句話」？',
-    answer: '《時光倒流一句話》（林家謙）',
+    title: 'Emoji 估歌名',
+    prompt: '😢 🏺 ♒ 🍸',
+    hint1: '楊千嬅經典廣東歌（7 字歌名）',
+    hint2: '講十二星座入面嘅水瓶座',
+    answer: '《可惜我是水瓶座》',
   },
   {
     id: 'sq13',
-    title: '經典港劇對白',
-    prompt: '「做人最緊要＿＿，餓唔餓呀？我煮個＿＿俾你食？」',
-    hint1: 'TVB 萬能金句，兩格合共四個字',
-    hint2: '開心 ＋ 麵',
-    answer: '「開心」、「麵」',
+    title: 'Emoji 估歌名',
+    prompt: '💒 💌 🛣️ 🏚️',
+    hint1: '謝安琪代表作（3 字歌名）',
+    hint2: '灣仔一條出名印結婚請帖嘅街',
+    answer: '《喜帖街》',
   },
   {
     id: 'sq14',
-    title: '廣東歌接歌詞',
-    prompt: '「你瞞我瞞，＿＿＿＿＿，唔講我知你喺邊度玩……」',
-    hint1: '陳柏宇成名代表作',
-    hint2: '「約會過後這晚上，＿＿＿……」',
-    answer: '《你瞞我瞞》',
+    title: 'Emoji 估歌名',
+    prompt: '❤️ ⏰ 🐢 😥',
+    hint1: '古巨基經典廣東歌（4 字歌名）',
+    hint2: '最心痛係愛得太＿＿',
+    answer: '《愛得太遲》',
   },
   {
     id: 'sq15',
-    title: 'Emoji 估職業／人物',
-    prompt: '🎤 🤖 📺 🍻',
-    hint1: '今晚幫大家分隊、讀規則、計分兼管酒局嘅角色',
-    hint2: '就喺你前面個大電視度！',
-    answer: 'AI 系統司儀 / 系統主持人',
+    title: 'Emoji 估歌名',
+    prompt: '☀️ ☁️ 🌼 🎸',
+    hint1: '周杰倫青春神曲（2 字歌名）',
+    hint2: '冇落雨、出太陽嘅好天氣',
+    answer: '《晴天》',
+  },
+  {
+    id: 'sq16',
+    title: 'Emoji 估歌名',
+    prompt: '🌪️ 💨 💔 🏃‍♂️',
+    hint1: '周杰倫經典快歌（3 字歌名）',
+    hint2: '一種好勁、會轉圈吹起晒啲嘢嘅風',
+    answer: '《龍捲風》',
+  },
+  {
+    id: 'sq17',
+    title: 'Emoji 估歌名',
+    prompt: '🌙 👉 👤 ❤️',
+    hint1: '鄧麗君經典華語金曲（7 字歌名）',
+    hint2: '用天空個月亮去表達心意',
+    answer: '《月亮代表我的心》',
+  },
+  {
+    id: 'sq18',
+    title: 'Emoji 估歌名',
+    prompt: '😷 👄 💬 ❤️',
+    hint1: '姜濤大熱廣東歌（6 字歌名）',
+    hint2: '戴住口罩講我愛你',
+    answer: '《蒙著嘴說愛你》',
+  },
+  {
+    id: 'sq19',
+    title: 'Emoji 估歌名',
+    prompt: '⌚ ⚙️ 💸 👴',
+    hint1: '陳奕迅名曲（3 字歌名）',
+    hint2: '名貴機械錶入面一種裝置',
+    answer: '《陀飛輪》',
+  },
+  {
+    id: 'sq20',
+    title: 'Emoji 估歌名',
+    prompt: '1️⃣ 👤 🏞️ 🎧',
+    hint1: '林家謙代表作（4 字歌名）',
+    hint2: '形容自己一個獨處嘅境界',
+    answer: '《一人之境》',
+  },
+  {
+    id: 'sq21',
+    title: 'Emoji 估歌名',
+    prompt: '🎤 👑 🎶 🍻',
+    hint1: '陳奕迅 K 房必點代表作（4 字歌名）',
+    hint2: '唱 K 唱到做咗國王',
+    answer: '《K歌之王》',
+  },
+  {
+    id: 'sq22',
+    title: 'Emoji 估歌名',
+    prompt: '🔟 📅 ⏳ 🕶️',
+    hint1: '陳奕迅經典國語歌（2 字歌名）',
+    hint2: '一個代表 10 個 365 日嘅時間',
+    answer: '《十年》',
+  },
+  {
+    id: 'sq23',
+    title: 'Emoji 估歌名',
+    prompt: '7️⃣ 📏 💐 ✍️',
+    hint1: '周杰倫經典情歌（3 字歌名）',
+    hint2: '數字 7 ＋ 一種花香味',
+    answer: '《七里香》',
+  },
+  {
+    id: 'sq24',
+    title: 'Emoji 估歌名',
+    prompt: '💋 👋 😭 🌧️',
+    hint1: '張學友殿堂級金曲（2 字歌名）',
+    hint2: '錫一啖然後講拜拜',
+    answer: '《吻別》',
+  },
+  {
+    id: 'sq25',
+    title: 'Emoji 估歌名',
+    prompt: '🦋 🔥 🦖 🎵',
+    hint1: '數碼暴龍第一代神級主題曲（英文歌名）',
+    hint2: '一種會飛嘅昆蟲（英文 9 個字母）',
+    answer: '《Butter-Fly》',
   },
 ];
 
@@ -545,45 +625,178 @@ export const INTRO_SONG_TRACKS: IntroSongTrack[] = [
   { id: 'is32', title: '紅蓮華（鬼滅之刃）', artist: 'LiSA', year: '2019', category: 'mandarin_anime', searchQuery: '紅蓮華 LiSA', hint: '現象級日本動漫主題曲・3 字', lyricHint: '強くなれる理由を知った' },
 ];
 
-/* ==================== DRAW FRIENDS PROMPTS ==================== */
+/* ==================== DRAW PROMPTS (PLACES / OBJECTS / MEMES) ==================== */
 
-export const DRAW_FRIEND_SCENARIOS: string[] = [
-  '飲醉酒行直線',
-  '返工偷懶訓覺',
-  '唱 K 搶咪飆高音',
-  '中六合彩頭獎',
-  '俾老細鬧緊',
-  '食辣嘢辣到噴火',
-  '喺廁所唔記得帶紙',
-  '打麻雀食十三么',
-  '趕地鐵差一秒夾門',
-  '扮飲大咗打畀前度',
-  '做 Gym 影相多過操',
-  '踩中 LEGO 痛到飛起',
+export interface DrawPromptEntry {
+  text: string;
+  category: 'places' | 'objects' | 'memes';
+  categoryLabel: string;
+  hint: string;
+  aliases?: string[];
+}
+
+export const DRAW_PROMPTS: DrawPromptEntry[] = [
+  // 地點＆旅遊 (places)
+  { text: '蘭桂坊', category: 'places', categoryLabel: '🗺️ 地點', hint: '香港夜蒲聖地（3 字）', aliases: ['lkf'] },
+  { text: '香港迪士尼', category: 'places', categoryLabel: '🗺️ 地點', hint: '主題樂園（5 字）', aliases: ['迪士尼', 'disney'] },
+  { text: '富士山', category: 'places', categoryLabel: '🗺️ 地點', hint: '日本著名火山（3 字）', aliases: ['fuji'] },
+  { text: '旺角女人街', category: 'places', categoryLabel: '🗺️ 地點', hint: '九龍出名夜市（5 字）', aliases: ['女人街'] },
+  { text: '長洲搶包山', category: 'places', categoryLabel: '🗺️ 地點', hint: '離島傳統盛事（5 字）', aliases: ['搶包山', '長洲'] },
+  { text: '山頂纜車', category: 'places', categoryLabel: '🗺️ 地點', hint: '香港經典斜坡交通（4 字）', aliases: ['山頂'] },
+  { text: '茶餐廳', category: 'places', categoryLabel: '🗺️ 地點', hint: '香港人飯堂（3 字）', aliases: ['冰室'] },
+  { text: '公司廁所', category: 'places', categoryLabel: '🗺️ 地點', hint: '打工仔帶薪摸魚聖地（4 字）', aliases: ['廁所'] },
+  { text: 'IKEA 迷宮', category: 'places', categoryLabel: '🗺️ 地點', hint: '行極都搵唔到出口嘅傢俬店', aliases: ['ikea', '宜家'] },
+  { text: '機場登機口', category: 'places', categoryLabel: '🗺️ 地點', hint: '去旅行前必打卡地點（5 字）', aliases: ['機場', '登機口'] },
+  { text: '日本溫泉', category: 'places', categoryLabel: '🗺️ 地點', hint: '冬天去旅行浸熱水（4 字）', aliases: ['溫泉'] },
+  { text: '埃及金字塔', category: 'places', categoryLabel: '🗺️ 地點', hint: '世界奇觀三角形建築（5 字）', aliases: ['金字塔'] },
+  { text: 'K 房', category: 'places', categoryLabel: '🗺️ 地點', hint: '拎住支咪唱歌飲酒嘅地方', aliases: ['卡拉ok', '唱k', 'k房'] },
+  { text: '太空站', category: 'places', categoryLabel: '🗺️ 地點', hint: '地球外面嘅宇宙基地（3 字）', aliases: ['外太空', '太空'] },
+  { text: '天星小輪', category: 'places', categoryLabel: '🗺️ 地點', hint: '過海維港經典船（4 字）', aliases: ['渡輪'] },
+  { text: '海洋公園', category: 'places', categoryLabel: '🗺️ 地點', hint: '有熊貓同過山車嘅香港樂園（4 字）', aliases: ['海園'] },
+  { text: '便利店', category: 'places', categoryLabel: '🗺️ 地點', hint: '24 小時買魚蛋飲品嘅舖頭（3 字）', aliases: ['7仔', 'ok便利店'] },
+  { text: '台灣夜市', category: 'places', categoryLabel: '🗺️ 地點', hint: '掃街食豪大大雞排嘅地方（4 字）', aliases: ['夜市'] },
+
+  // 日常物件＆美食 (objects)
+  { text: '菠蘿油', category: 'objects', categoryLabel: '📦 物件美食', hint: '麵包夾厚牛油（3 字）' },
+  { text: '絲襪奶茶', category: 'objects', categoryLabel: '📦 物件美食', hint: '港式經典飲品（4 字）', aliases: ['奶茶'] },
+  { text: '打邊爐', category: 'objects', categoryLabel: '📦 物件美食', hint: '一大班人圍埋滾熟食物（3 字）', aliases: ['火鍋'] },
+  { text: '八達通', category: 'objects', categoryLabel: '📦 物件美食', hint: '香港人日日嘟嘅卡（3 字）', aliases: ['octopus'] },
+  { text: '紅白藍膠袋', category: 'objects', categoryLabel: '📦 物件美食', hint: '香港代表性搬屋大袋（5 字）', aliases: ['紅白藍'] },
+  { text: '燒賣魚蛋', category: 'objects', categoryLabel: '📦 物件美食', hint: '街頭篤篤小食孖寶（4 字）', aliases: ['魚蛋燒賣', '燒賣', '魚蛋'] },
+  { text: '蛋撻', category: 'objects', categoryLabel: '📦 物件美食', hint: '酥皮或曲奇皮港式餅（2 字）' },
+  { text: '臭豆腐', category: 'objects', categoryLabel: '📦 物件美食', hint: '隔住條街已經聞到（3 字）' },
+  { text: '電蚊拍', category: 'objects', categoryLabel: '📦 物件美食', hint: '夏天打蚊必備武器（3 字）', aliases: ['滅蚊拍', '蚊拍'] },
+  { text: '馬桶揼', category: 'objects', categoryLabel: '📦 物件美食', hint: '塞廁所必用工具（3 字）', aliases: ['通渠揼', '廁所揼'] },
+  { text: '大話骰', category: 'objects', categoryLabel: '📦 物件美食', hint: '酒局搖骰必備道具（3 字）', aliases: ['骰盅'] },
+  { text: 'AirPods', category: 'objects', categoryLabel: '📦 物件美食', hint: '好易唔見單邊嘅無線耳機', aliases: ['耳機', '無線耳機'] },
+  { text: '風筒', category: 'objects', categoryLabel: '📦 物件美食', hint: '洗完頭吹乾頭髮用（2 字）', aliases: ['吹風機'] },
+  { text: '開瓶器', category: 'objects', categoryLabel: '📦 物件美食', hint: '開啤酒蓋必備小物（3 字）', aliases: ['開罐器'] },
+  { text: '指甲鉗', category: 'objects', categoryLabel: '📦 物件美食', hint: '剪手腳甲用（3 字）' },
+  { text: '乾炒牛河', category: 'objects', categoryLabel: '📦 物件美食', hint: '茶餐廳碟頭王（4 字）', aliases: ['牛河'] },
+  { text: '充氣獨角獸', category: 'objects', categoryLabel: '📦 物件美食', hint: '去泳池沙灘打卡水泡（5 字）', aliases: ['獨角獸', '水泡'] },
+  { text: '盲盒公仔', category: 'objects', categoryLabel: '📦 物件美食', hint: '抽之前唔知入面係邊款（4 字）', aliases: ['盲盒'] },
+
+  // 港式 Meme＆爆笑動作 (memes)
+  { text: '黑人問號', category: 'memes', categoryLabel: '🤡 Meme', hint: '超經典滿頭問號表情包（4 字）', aliases: ['問號', '???'] },
+  { text: 'Pepe 青蛙', category: 'memes', categoryLabel: '🤡 Meme', hint: '成日喊或者奸笑嘅綠色青蛙 Meme', aliases: ['pepe', '青蛙', '悲傷蛙'] },
+  { text: '柴犬 Doge', category: 'memes', categoryLabel: '🤡 Meme', hint: '大隻狗打細隻喊狗嗰隻 Meme', aliases: ['doge', '柴犬', '肌肉柴犬'] },
+  { text: '鹹魚翻生', category: 'memes', categoryLabel: '🤡 Meme', hint: '做人如果冇夢想同咩冇分別？（4 字）', aliases: ['鹹魚'] },
+  { text: '打小人', category: 'memes', categoryLabel: '🤡 Meme', hint: '鵝頸橋底拎隻鞋係咁拍（3 字）' },
+  { text: '老細畫大餅', category: 'memes', categoryLabel: '🤡 Meme', hint: '職場名言：講加人工永遠得個畫字（5 字）', aliases: ['畫大餅'] },
+  { text: 'OT 無補水', category: 'memes', categoryLabel: '🤡 Meme', hint: '打工仔最慘加班狀態（5 字）', aliases: ['ot', '加班'] },
+  { text: '踩中 LEGO', category: 'memes', categoryLabel: '🤡 Meme', hint: '人類史上最痛腳底意外', aliases: ['lego', '踩lego'] },
+  { text: '捉曱甴', category: 'memes', categoryLabel: '🤡 Meme', hint: '家居最強恐懼尖叫現場（3 字）', aliases: ['曱甴', '打曱甴', '蟑螂'] },
+  { text: '食花生', category: 'memes', categoryLabel: '🤡 Meme', hint: '喺隔離剝殼睇人出醜（3 字）' },
+  { text: '已讀不回', category: 'memes', categoryLabel: '🤡 Meme', hint: '兩個藍剔但完全唔覆機（4 字）', aliases: ['藍剔', '已讀'] },
+  { text: '佛系躺平', category: 'memes', categoryLabel: '🤡 Meme', hint: '咩都唔理直接攤喺度（4 字）', aliases: ['躺平', '佛系'] },
+  { text: '中六合彩', category: 'memes', categoryLabel: '🤡 Meme', hint: '即刻辭職發達夢想（4 字）', aliases: ['六合彩'] },
+  { text: '蜘蛛俠互指', category: 'memes', categoryLabel: '🤡 Meme', hint: '幾個一模一樣英雄指住對方卸膊（5 字）', aliases: ['蜘蛛俠', 'spiderman'] },
+  { text: '貓貓食飯枱鬧交', category: 'memes', categoryLabel: '🤡 Meme', hint: '喊住指住白貓坐喺餐枱前嗰張 Meme', aliases: ['白貓', '貓meme', '女人鬧貓'] },
+  { text: '地鐵迫沙甸魚', category: 'memes', categoryLabel: '🤡 Meme', hint: '返工放工逼到貼實玻璃門（6 字）', aliases: ['沙甸魚', '迫地鐵'] },
+  { text: '飲醉酒訓街', category: 'memes', categoryLabel: '🤡 Meme', hint: '飲到斷片攬住條柱或者瞓地（5 字）', aliases: ['醉酒', '斷片'] },
+  { text: '射波請病假', category: 'memes', categoryLabel: '🤡 Meme', hint: '扮病唔返工去玩（5 字）', aliases: ['射波', '請病假'] },
+  { text: '開香檳噴到濕', category: 'memes', categoryLabel: '🤡 Meme', hint: '慶祝時支酒爆晒泡噴到周圍都係', aliases: ['開香檳'] },
+  { text: 'This is Fine 著火狗', category: 'memes', categoryLabel: '🤡 Meme', hint: '成間屋燒緊仲坐喺度飲咖啡話冇事', aliases: ['this is fine', '著火狗', '火燒狗'] },
 ];
 
-export const DRAW_CLASSIC_WORDS: { word: string; hint: string }[] = [
-  { word: '菠蘿油', hint: '香港茶餐廳美食（3 字）' },
-  { word: '絲襪奶茶', hint: '香港經典飲品（4 字）' },
-  { word: '打邊爐', hint: '香港人最愛聚餐（3 字）' },
-  { word: '周星馳', hint: '香港喜劇之王（3 字）' },
-  { word: '乾炒牛河', hint: '茶餐廳碟頭飯麵（4 字）' },
-  { word: '捉曱甴', hint: '家居恐怖動作（3 字）' },
-  { word: '蘭桂坊', hint: '香港夜蒲聖地（3 字）' },
-  { word: '八達通', hint: '香港人日日嘟（3 字）' },
-  { word: '蛋撻', hint: '港式餅店必買（2 字）' },
-  { word: '燒賣魚蛋', hint: '街頭小食孖寶（4 字）' },
-  { word: '天星小輪', hint: '維港經典交通（4 字）' },
-  { word: '搭紅 Van', hint: '香港極速交通（3 字）' },
-  { word: '放煙花', hint: '維港節日活動（3 字）' },
-  { word: '開香檳', hint: '派對慶祝動作（3 字）' },
-  { word: '大話骰', hint: '酒局必玩遊戲（3 字）' },
-  { word: '搶包山', hint: '長洲經典盛事（3 字）' },
-  { word: '叮叮電車', hint: '港島慢遊交通（4 字）' },
-  { word: '臭豆腐', hint: '隔住條街聞到（3 字）' },
-  { word: 'OT 無補水', hint: '打工仔惡夢（5 字）' },
-  { word: '飲早茶', hint: '一盅兩件（3 字）' },
+/* ==================== COLOR SNAP PHOTO GAME TARGETS ==================== */
+
+export interface ColorSnapTarget {
+  id: string;
+  name: string;
+  emoji: string;
+  hex: string;
+  rgb: [number, number, number];
+}
+
+export const COLOR_SNAP_TARGETS: ColorSnapTarget[] = [
+  { id: 'red', name: '鮮紅色', emoji: '🔴', hex: '#ef4444', rgb: [230, 45, 45] },
+  { id: 'orange', name: '活力橙色', emoji: '🟠', hex: '#f97316', rgb: [245, 120, 24] },
+  { id: 'yellow', name: '檸檬黃色', emoji: '🟡', hex: '#eab308', rgb: [240, 200, 20] },
+  { id: 'green', name: '翠綠色', emoji: '🟢', hex: '#22c55e', rgb: [34, 185, 85] },
+  { id: 'sky', name: '天藍色', emoji: '🩵', hex: '#38bdf8', rgb: [56, 185, 245] },
+  { id: 'blue', name: '深寶藍色', emoji: '🔵', hex: '#2563eb', rgb: [35, 95, 225] },
+  { id: 'purple', name: '夢幻紫色', emoji: '🟣', hex: '#a855f7', rgb: [155, 75, 235] },
+  { id: 'pink', name: '粉紅色', emoji: '🩷', hex: '#ec4899', rgb: [235, 95, 165] },
+  { id: 'brown', name: '朱古力啡色', emoji: '🤎', hex: '#92400e', rgb: [135, 75, 35] },
+  { id: 'gold', name: '香檳金色', emoji: '💛', hex: '#d4a13e', rgb: [212, 165, 62] },
+  { id: 'white', name: '純白色', emoji: '⚪', hex: '#f8fafc', rgb: [245, 245, 245] },
+  { id: 'black', name: '純黑色', emoji: '⚫', hex: '#111827', rgb: [20, 22, 26] },
 ];
+
+/* ==================== HILARIOUS LOW-BRAINPOWER CARD PARTY CONFIGS ==================== */
+
+export interface CardPartyConfig {
+  id: CardPartyGameId;
+  title: string;
+  emoji: string;
+  propsText: string;
+  steps: string[];
+  drinkRule: string;
+}
+
+export const CARD_PARTY_CONFIGS: Record<CardPartyGameId, CardPartyConfig> = {
+  card_slap: {
+    id: 'card_slap',
+    title: '撲克心臟病・三文治極速搶拍',
+    emoji: '🖐️',
+    propsText: '實體啤牌 1–2 副（清走枱面酒杯＋除手錶戒指）',
+    steps: [
+      '全部牌平分晒畀所有人（唔准偷睇），輪流翻 1 張去枱面正中，同時大聲順次數：A、2、3… K 循環！',
+      '撞中以下任何一樣全場即刻搶拍：① 翻出點數 = 口講數字；② 連續兩張同點（對子）；③ 夾心三文治（如 8→K→8）！',
+      '隻手疊喺最頂（最慢）或者亂拍詐糊即輸！大電視幫你記數同記錄邊個飲最多！',
+    ],
+    drinkRule: '🍻 罰飲：反應最慢或者亂拍詐糊即飲 1 啖兼收走底牌！',
+  },
+  card_horse: {
+    id: 'card_horse',
+    title: '啤牌賽馬・買酒票全場狂叫',
+    emoji: '🐎',
+    propsText: '實體啤牌 1 副（4 隻 A 做賽馬，亦可直接用系統自動翻牌！）',
+    steps: [
+      '開跑前所有人先喺手機揀 1 隻花色（♠ ♥ ♣ ♦）同埋落注買幾多啖酒（1–5 啖）！',
+      '開跑後按枱面實體翻牌撳對應花色，或者直接撳「🎲 系統翻下一張牌」推馬向前衝！',
+      '每當 4 隻馬全部過晒同一格，自動翻開該格障礙牌——同花色馬即刻退後 1 格！冠軍花色支持者大派雙倍酒票！',
+    ],
+    drinkRule: '🍻 獎罰：買中冠軍花色派雙倍啖數畀全場飲；包尾馬支持者額外自飲 1 杯！',
+  },
+  card_pyramid: {
+    id: 'card_pyramid',
+    title: '啤牌金字塔・吹水指人飲',
+    emoji: '🔺',
+    propsText: '實體啤牌 1–2 副（枱面排 5-4-3-2-1 金字塔，每人 4 張暗牌）',
+    steps: [
+      '每人派 4 張暗牌限睇 5 秒記實後蓋低；枱面由最底第 1 層逐張向上翻到第 5 層！',
+      '只要聲稱自己暗牌有同點數（真有或純吹水都得！）即可指全場 1 個人飲該層杯數！',
+      '對方可揀乖乖飲或者嗌「吹水！」驗牌——開到真牌對方飲雙倍；吹水被捉／記錯自己牌自罰雙倍！',
+    ],
+    drinkRule: '🍻 層數倍率：第 1 層 1 啖 → 第 2 層 2 啖 → 第 3 層 3 啖 → 第 4 層半杯 → 頂層 1 整杯！',
+  },
+  card_liar: {
+    id: 'card_liar',
+    title: '大話啤牌・全場吹水清手牌',
+    emoji: '🤥',
+    propsText: '實體啤牌 1–2 副（平均派晒畀所有人）',
+    steps: [
+      '由拎黑桃 A 嗰位起手，每次蓋低出 1–4 張牌並照順序宣稱點數（A → 2 → 3… → K 循環），出假牌完全合法！',
+      '出牌後 3 秒內全場任何人都可以拍枱嗌「吹水！」翻開剛剛蓋低嗰幾張牌驗貨！',
+      '捉中講大話就出牌者食晒成疊牌＋飲；捉錯就嗌嗰個食晒＋飲！最快清晒手牌贏 +6 籌碼！',
+    ],
+    drinkRule: '🍻 獎罰：被捉到講大話或捉錯人各飲 1 杯；最先清手牌幫自己隊贏 +6 籌碼！',
+  },
+  card_killer: {
+    id: 'card_killer',
+    title: '啤牌眨眼殺手（全場眼神暗殺）',
+    emoji: '😉',
+    propsText: '實體啤牌（按人數：1 張黑桃 A 殺手 ＋ 其餘雜牌）',
+    steps: [
+      '每人暗抽 1 張牌偷睇後收好（抽中黑桃 A 係殺手），全場自由傾計同周圍對眼！',
+      '殺手偷偷同目標對眼「眨一下眼」，中招者忍 3 秒後要誇張慘叫並喺手機撳「💀 我中招死咗」罰飲 1 啖！',
+      '未死市民隨時喺手機公投捉殺手！捉中殺手自罰 1 杯、市民勝；殺手暗殺超過一半人即贏 +6 籌碼！',
+    ],
+    drinkRule: '🍻 獎罰：中眨眼即飲 1 啖出局；殺手被捉罰 1 杯，殺手成功屠場全場飲！',
+  },
+};
 
 /* ==================== V1 PROP TEAM-BUILDING CONFIGS ==================== */
 

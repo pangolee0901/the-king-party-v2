@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { POKER_TEAM_HAND_SCORES, PROP_TEAM_CONFIGS } from '../../../data/gameContent';
+import { CARD_PARTY_CONFIGS, POKER_TEAM_HAND_SCORES, PROP_TEAM_CONFIGS } from '../../../data/gameContent';
 import { soundEngine } from '../../../lib/audio';
 import type {
+  CardPartyGameState,
+  CardSuitKey,
+  ColorSnapGameState,
   DpMemoryPokerGameState,
   DrawFriendsGameState,
   DrawStroke,
@@ -335,7 +338,7 @@ export function TvIntroSongStage({ game, dispatch }: TvGameProps<IntroSongGameSt
               🎧 外播音樂極速搶咪模式
             </div>
             <p style={{ color: 'var(--text-secondary)' }}>
-              用 Spotify / YouTube 播 3 秒前奏，全員用手機鬥快搶第一名拎咪唱副歌！
+              用 Spotify / YouTube 播 3 秒前奏，全員用手機鬥快搶第一名講出歌名（唔使唱歌詞）！
             </p>
             <a
               className="btn btn-cobalt btn-sm"
@@ -354,7 +357,7 @@ export function TvIntroSongStage({ game, dispatch }: TvGameProps<IntroSongGameSt
               🚨 #1 最快搶到：{fastest.playerName}！
             </div>
             <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
-              請大聲講出歌名（或唱 2 句副歌）！全場手機投票：✅ 答啱 ({yes}) vs ❌ 答錯 ({no})
+              請大聲講出歌名（唔使唱歌詞）！全場手機投票：✅ 答啱 ({yes}) vs ❌ 答錯 ({no})
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 12, flexWrap: 'wrap' }}>
               <button
@@ -389,14 +392,13 @@ export function TvIntroSongStage({ game, dispatch }: TvGameProps<IntroSongGameSt
               />
             )}
             <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--accent-gold-strong)' }}>
-              🎵 《{game.trackTitle}》— {game.artist}（{game.year}）
+              🎵 歌名：《{game.trackTitle}》— {game.artist}（{game.year}）
             </div>
-            <div style={{ color: 'var(--text-secondary)' }}>「{game.lyricHint}」</div>
             {game.lastOutcome && <div style={{ fontWeight: 800 }}>{game.lastOutcome}</div>}
             <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
               {game.mode === 'itunes_preview' && (
                 <button className="btn btn-cobalt" onClick={() => void playTrackSnippet(15)}>
-                  🎤 播 15 秒大合唱！
+                  🔊 播 15 秒原曲
                 </button>
               )}
               <button
@@ -413,7 +415,7 @@ export function TvIntroSongStage({ game, dispatch }: TvGameProps<IntroSongGameSt
   );
 }
 
-/* ==================== 2. DRAW FRIENDS (猜猜畫畫啲 Frd) ==================== */
+/* ==================== 2. DRAW & GUESS (猜猜畫畫) ==================== */
 
 export function TvDrawFriendsStage({ state, game, dispatch }: TvGameProps<DrawFriendsGameState>) {
   const drawer = game.drawerId ? state.players[game.drawerId] : null;
@@ -424,7 +426,7 @@ export function TvDrawFriendsStage({ state, game, dispatch }: TvGameProps<DrawFr
       <div className="game-stage-head">
         <div>
           <h2 className="display-heading" style={{ fontSize: '1.6rem' }}>
-            🎨 猜猜畫畫啲 Frd・第 {game.round} 局
+            🎨 猜猜畫畫・第 {game.round} 局
           </h2>
           <p style={{ color: 'var(--text-secondary)' }}>
             靈魂畫師：<strong>{drawer?.avatar} {drawer?.name}</strong> ｜ 提示：
@@ -452,13 +454,14 @@ export function TvDrawFriendsStage({ state, game, dispatch }: TvGameProps<DrawFr
         <div className="surface-inset" style={{ padding: 30, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ fontSize: '2.8rem' }}>🎨🤫</div>
           <h3 style={{ fontSize: '1.4rem' }}>
-            {drawer?.name ?? '畫師'} 正在手機秘密揀題目（大電視保密！）
+            {drawer?.name ?? '畫師'} 正在手機秘密 3 選 1 題目（大電視保密！）
           </h3>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
             {([
-              { id: 'friends', label: '👥 畫今場啲 Frd' },
-              { id: 'classic', label: '🍜 港式爆笑詞庫' },
-              { id: 'mixed', label: '🎲 混合大亂鬥' },
+              { id: 'all', label: '🎲 全場大雜燴' },
+              { id: 'places', label: '🗺️ 地點＆旅遊' },
+              { id: 'objects', label: '📦 物件＆美食' },
+              { id: 'memes', label: '🤡 港式 Meme' },
             ] as const).map((m) => (
               <button
                 key={m.id}
@@ -513,7 +516,7 @@ export function TvDrawFriendsStage({ state, game, dispatch }: TvGameProps<DrawFr
             </div>
             {game.guesses.length === 0 ? (
               <div style={{ color: 'var(--text-muted)', padding: '24px 0', textAlign: 'center' }}>
-                等待大家喺手機輸入答案或揀今場邊個 Frd…
+                等待大家喺手機輸入答案搶估（地點／物件／Meme）…
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 310, overflowY: 'auto' }}>
@@ -1116,3 +1119,709 @@ export function TvPropTeamStage({ state, game, dispatch }: TvGameProps<PropTeamG
     </div>
   );
 }
+
+/* ==================== 5. COLOR SNAP PHOTO GAME (限時搵色影相大賽) ==================== */
+
+export function TvColorSnapStage({ state, game, dispatch }: TvGameProps<ColorSnapGameState>) {
+  const players = Object.values(state.players);
+  const submittedList = Object.values(game.submissions).sort((a, b) => b.matchScore - a.matchScore);
+  const missingPlayers = players.filter((p) => !game.submissions[p.id]);
+
+  return (
+    <div className="surface-card game-stage-panel">
+      <div className="game-stage-head">
+        <div>
+          <h2 className="display-heading" style={{ fontSize: '1.6rem' }}>
+            📸 限時搵色影相大賽・第 {game.round} 局
+          </h2>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' }}>
+            {([30, 45, 60] as const).map((sec) => (
+              <button
+                key={sec}
+                className={`cat-pill ${game.durationSec === sec ? 'active' : ''}`}
+                onClick={() =>
+                  dispatch({ type: 'GAME_ACTION', gameId: 'color_snap', op: 'SET_DURATION', payload: { sec } })
+                }
+              >
+                限時 {sec}s
+              </button>
+            ))}
+            <span className="status-chip">
+              已交相：{submittedList.length} / {players.length} 人
+            </span>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <CountdownBadge deadline={game.phaseDeadline} prefix="剩餘 " />
+          {game.phase === 'HUNTING' && (
+            <button
+              className="btn btn-cobalt btn-sm"
+              onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'color_snap', op: 'FORCE_JUDGE' })}
+            >
+              📣 立即評審
+            </button>
+          )}
+          <button
+            className="btn btn-surface btn-sm"
+            onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'color_snap', op: 'NEXT_ROUND' })}
+          >
+            ➡️ 下一種顏色
+          </button>
+          <button
+            className="btn btn-gold btn-sm"
+            onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'color_snap', op: 'FINISH' })}
+          >
+            🏁 結束遊戲
+          </button>
+        </div>
+      </div>
+
+      {/* Giant Target Color Banner */}
+      <div
+        className="color-snap-banner"
+        style={{
+          background: `linear-gradient(125deg, ${game.targetColorHex}38 0%, rgba(13,18,30,0.92) 55%, ${game.targetColorHex}24 100%)`,
+          borderColor: `${game.targetColorHex}88`,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+          <div className="color-snap-swatch" style={{ background: game.targetColorHex }}>
+            <span>{game.targetColorEmoji}</span>
+          </div>
+          <div>
+            <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+              今局指定目標顏色（{game.targetColorHex.toUpperCase()}）
+            </div>
+            <div className="display-heading" style={{ fontSize: 'clamp(1.7rem, 3.4vw, 2.5rem)', marginTop: 2 }}>
+              {game.targetColorName}
+            </div>
+            <div style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+              全場即刻跑勻屋企影一樣最似「{game.targetColorName}」嘅物件，系統點評邊個影得最差！
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {game.phase === 'HUNTING' ? (
+        <div className="surface-inset" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <strong>🏃 全屋尋色進行中（夠鐘／全員交齊相自動大電視公開評審）</strong>
+          </div>
+          {players.length === 0 ? (
+            <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 24 }}>
+              等待玩家用手機加入並影相上載…
+            </div>
+          ) : (
+            <div className="player-tile-grid">
+              {players.map((p) => {
+                const done = Boolean(game.submissions[p.id]);
+                return (
+                  <div key={p.id} className={`player-tile ${done ? 'player-tile--ready' : ''}`}>
+                    <span>{p.avatar} {p.name}</span>
+                    <span className="status-chip">{done ? '✅ 已交相' : '🏃 周圍搵緊色…'}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="surface-inset" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {game.verdictHeadline && (
+            <div
+              style={{
+                padding: '14px 18px',
+                borderRadius: 14,
+                background: 'rgba(232,184,90,0.16)',
+                border: '1px solid rgba(232,184,90,0.45)',
+                fontSize: '1.12rem',
+                fontWeight: 900,
+                color: 'var(--accent-gold-strong)',
+              }}
+            >
+              {game.verdictHeadline}
+            </div>
+          )}
+
+          <div className="color-snap-gallery">
+            {submittedList.map((sub, idx) => {
+              const p = state.players[sub.playerId];
+              const isBest = sub.playerId === game.bestPlayerId;
+              const isWorst = sub.playerId === game.worstPlayerId && !isBest;
+              return (
+                <div
+                  key={sub.playerId}
+                  className={`color-snap-photo-card ${
+                    isBest ? 'color-snap-photo-card--best' : isWorst ? 'color-snap-photo-card--worst' : ''
+                  }`}
+                >
+                  <img className="color-snap-photo-img" src={sub.imageDataUrl} alt={sub.playerName} />
+                  <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                      <strong>
+                        #{idx + 1} {p?.avatar ?? '📸'} {sub.playerName}
+                      </strong>
+                      <span
+                        className="status-chip"
+                        style={{
+                          background: isBest ? 'rgba(232,184,90,0.24)' : isWorst ? 'rgba(239,68,68,0.24)' : undefined,
+                          color: isBest ? 'var(--accent-gold-strong)' : isWorst ? '#fca5a5' : undefined,
+                        }}
+                      >
+                        {sub.matchScore} 分
+                      </span>
+                    </div>
+                    {isBest && (
+                      <div style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--accent-gold-strong)' }}>
+                        👑 最準冠軍（+4 籌碼）
+                      </div>
+                    )}
+                    {isWorst && (
+                      <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#fca5a5' }}>
+                        💀 影得最差（罰飲 1 杯！）
+                      </div>
+                    )}
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <span className="color-snap-mini-dot" style={{ background: sub.detectedHex }} />
+                      系統睇落似：<strong>{sub.detectedColorName}</strong> ｜ 覆蓋 {sub.coveragePct}%
+                    </div>
+                    <div style={{ fontSize: '0.84rem', lineHeight: 1.45, color: 'var(--text-primary)' }}>
+                      {sub.roast}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {missingPlayers.map((p) => {
+              const isWorst = p.id === game.worstPlayerId;
+              return (
+                <div
+                  key={p.id}
+                  className={`color-snap-photo-card ${isWorst ? 'color-snap-photo-card--worst' : ''}`}
+                >
+                  <div
+                    className="color-snap-photo-img"
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.4rem', color: 'var(--text-muted)' }}
+                  >
+                    🚫📷
+                  </div>
+                  <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <strong>{p.avatar} {p.name}</strong>
+                      <span className="status-chip" style={{ color: '#fca5a5' }}>0 分</span>
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: '#fca5a5', fontWeight: 700 }}>
+                      💀 超時交白卷！連相都影唔切，直接罰飲 1 杯！
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div style={{ textAlign: 'center', marginTop: 4 }}>
+            <button
+              className="btn btn-gold btn-lg"
+              onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'color_snap', op: 'NEXT_ROUND' })}
+            >
+              ➡️ 抽下一種顏色繼續影！
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ==================== 6. HILARIOUS PLAYING CARD PARTY GAMES ==================== */
+
+const CARD_SUITS: CardSuitKey[] = ['♠', '♥', '♣', '♦'];
+const SLAP_RANK_LIST = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const PYRAMID_TIERS: { tier: 1 | 2 | 3 | 4 | 5; label: string }[] = [
+  { tier: 1, label: '第 1 層 · 1 啖' },
+  { tier: 2, label: '第 2 層 · 2 啖' },
+  { tier: 3, label: '第 3 層 · 3 啖' },
+  { tier: 4, label: '第 4 層 · 半杯' },
+  { tier: 5, label: '第 5 層 · 1 整杯' },
+];
+
+export function TvCardPartyStage({ state, game, dispatch }: TvGameProps<CardPartyGameState>) {
+  const cfg = CARD_PARTY_CONFIGS[game.gameId];
+  const players = Object.values(state.players);
+  const [selectedKillerId, setSelectedKillerId] = useState<string>('');
+
+  const voteCounts: Record<string, number> = {};
+  Object.values(game.killerVotes).forEach((suspectId) => {
+    voteCounts[suspectId] = (voteCounts[suspectId] ?? 0) + 1;
+  });
+
+  return (
+    <div className="surface-card game-stage-panel">
+      <div className="game-stage-head">
+        <div>
+          <h2 className="display-heading" style={{ fontSize: '1.6rem' }}>
+            {cfg.emoji} {cfg.title}
+          </h2>
+          <p style={{ color: 'var(--accent-gold)', fontWeight: 700, marginTop: 2 }}>
+            🃏 實體啤牌：{cfg.propsText}
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            className="btn btn-surface btn-sm"
+            onClick={() => dispatch({ type: 'GAME_ACTION', gameId: game.gameId, op: 'NEXT_ROUND' })}
+          >
+            🔄 重開新一局
+          </button>
+          <button
+            className="btn btn-gold btn-sm"
+            onClick={() => dispatch({ type: 'GAME_ACTION', gameId: game.gameId, op: 'FINISH' })}
+          >
+            🏁 結束遊戲
+          </button>
+        </div>
+      </div>
+
+      {/* Rules */}
+      <div className="surface-inset" style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.9rem' }}>
+        {cfg.steps.map((s, idx) => (
+          <div key={idx}>
+            <strong style={{ color: 'var(--accent-gold)' }}>Step {idx + 1}：</strong>
+            <span>{s}</span>
+          </div>
+        ))}
+        <div style={{ color: 'var(--accent-coral)', fontWeight: 700, marginTop: 4 }}>{cfg.drinkRule}</div>
+      </div>
+
+      {game.summaryText && game.phase === 'SETTLED' && (
+        <div
+          style={{
+            padding: '14px 18px',
+            borderRadius: 14,
+            background: 'rgba(232,184,90,0.16)',
+            border: '1px solid rgba(232,184,90,0.45)',
+            fontSize: '1.15rem',
+            fontWeight: 900,
+            color: 'var(--accent-gold-strong)',
+            textAlign: 'center',
+          }}
+        >
+          {game.summaryText}
+        </div>
+      )}
+
+      <div className="game-stage-columns">
+        {/* Left/Center Main Interactive Board */}
+        <div className="surface-inset" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {game.gameId === 'card_horse' && (
+            <>
+              {game.phase === 'BETTING' ? (
+                <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <h3 style={{ fontSize: '1.25rem' }}>🏇 賽前下注：請大家喺手機揀心水花色！</h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                    {CARD_SUITS.map((suit) => {
+                      const bettors = Object.entries(game.horseBets)
+                        .filter(([, b]) => b.suit === suit)
+                        .map(([pid, b]) => `${state.players[pid]?.name ?? '玩家'}(${b.cups}啖)`);
+                      return (
+                        <div
+                          key={suit}
+                          style={{
+                            padding: 12,
+                            borderRadius: 12,
+                            background: 'rgba(255,255,255,0.04)',
+                            border: '1px solid var(--border-subtle)',
+                          }}
+                        >
+                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: suit === '♥' || suit === '♦' ? '#f87171' : '#f8fafc' }}>
+                            A{suit}
+                          </div>
+                          <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                            {bettors.length > 0 ? bettors.join('、') : '暫無人買'}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button
+                    className="btn btn-gold btn-lg"
+                    onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'card_horse', op: 'START_RACE' })}
+                  >
+                    🏁 買定離手・正式開跑！
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                    <strong>🏇 4 隻 Ace 實時賽道（率先到第 6 格勝）</strong>
+                    {game.lastFlippedCard && (
+                      <span className="status-chip status-chip--live">
+                        剛翻出：{game.lastFlippedCard.suit}{game.lastFlippedCard.rank}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="card-horse-track">
+                    {CARD_SUITS.map((suit) => {
+                      const pos = game.horsePositions[suit];
+                      const isRed = suit === '♥' || suit === '♦';
+                      return (
+                        <div key={suit} className="card-horse-lane">
+                          <div style={{ fontWeight: 900, fontSize: '1rem', color: isRed ? '#f87171' : '#f8fafc' }}>
+                            A{suit} ({pos}/6)
+                          </div>
+                          {[0, 1, 2, 3, 4, 5, 6].map((cell) => (
+                            <div
+                              key={cell}
+                              className={`card-horse-cell ${cell === 6 ? 'card-horse-cell--finish' : ''}`}
+                            >
+                              {pos === cell ? (
+                                <div className={`card-horse-token ${isRed ? 'card-horse-token--red' : ''}`}>
+                                  A{suit}
+                                </div>
+                              ) : cell === 6 ? (
+                                '🏁'
+                              ) : (
+                                <span style={{ opacity: 0.25, fontSize: '0.75rem' }}>{cell}</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>🚧 6 張障礙牌：</span>
+                    {game.horseObstacles.map((obs, idx) => (
+                      <span key={idx} className="status-chip">
+                        #{idx + 1} {obs.flipped ? `💥 ${obs.suit}退1` : '❓ 暗牌'}
+                      </span>
+                    ))}
+                  </div>
+
+                  {game.phase === 'ACTIVE' ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <button
+                        className="btn btn-gold btn-lg"
+                        onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'card_horse', op: 'FLIP_HORSE_CARD' })}
+                      >
+                        🎲 系統代翻下一張牌！
+                      </button>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', alignSelf: 'center' }}>
+                          或同步實體啤牌花色：
+                        </span>
+                        {CARD_SUITS.map((suit) => (
+                          <button
+                            key={suit}
+                            className="btn btn-surface btn-sm"
+                            onClick={() =>
+                              dispatch({
+                                type: 'GAME_ACTION',
+                                gameId: 'card_horse',
+                                op: 'FLIP_HORSE_CARD',
+                                payload: { suit },
+                              })
+                            }
+                          >
+                            {suit} 前進
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      className="btn btn-gold"
+                      onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'card_horse', op: 'NEXT_ROUND' })}
+                    >
+                      🔄 再跑下一場賽馬！
+                    </button>
+                  )}
+                </>
+              )}
+            </>
+          )}
+
+          {game.gameId === 'card_slap' && (
+            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ fontSize: '0.95rem', color: 'var(--text-secondary)' }}>
+                依家輪到口數呢個數字——翻出相同點數就即刻拍落疊牌！
+              </div>
+              <div className="card-party-rank-badge">{SLAP_RANK_LIST[game.slapCountIdx]}</div>
+              <div>
+                <button
+                  className="btn btn-gold btn-lg"
+                  onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'card_slap', op: 'SLAP_NEXT_COUNT' })}
+                >
+                  ➡️ 數下一個字（{SLAP_RANK_LIST[(game.slapCountIdx + 1) % 13]}）
+                </button>
+              </div>
+              <div style={{ textAlign: 'left', marginTop: 6 }}>
+                <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: 8 }}>
+                  🖐️ 邊個最慢拍／詐糊？一撳登記罰飲 1 杯：
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {players.map((p) => (
+                    <button
+                      key={p.id}
+                      className="btn btn-crimson btn-sm"
+                      onClick={() =>
+                        dispatch({
+                          type: 'GAME_ACTION',
+                          gameId: 'card_slap',
+                          op: 'LOG_CARD_DRINK',
+                          payload: { targetId: p.id, cups: 1, reason: '心臟病最慢／詐糊' },
+                        })
+                      }
+                    >
+                      🍻 {p.avatar} {p.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {game.gameId === 'card_pyramid' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <strong>🔺 切換目前翻緊嘅金字塔層數：</strong>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {PYRAMID_TIERS.map((t) => (
+                  <button
+                    key={t.tier}
+                    className={`cat-pill ${game.pyramidTier === t.tier ? 'active' : ''}`}
+                    onClick={() =>
+                      dispatch({
+                        type: 'GAME_ACTION',
+                        gameId: 'card_pyramid',
+                        op: 'SET_PYRAMID_TIER',
+                        payload: { tier: t.tier },
+                      })
+                    }
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                一撳幫被派酒／吹水被捉嘅玩家記錄飲酒：
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {players.map((p) => (
+                  <div
+                    key={p.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '8px 12px',
+                      borderRadius: 10,
+                      background: 'rgba(255,255,255,0.04)',
+                    }}
+                  >
+                    <strong>{p.avatar} {p.name}</strong>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        className="btn btn-surface btn-sm"
+                        onClick={() =>
+                          dispatch({
+                            type: 'GAME_ACTION',
+                            gameId: 'card_pyramid',
+                            op: 'LOG_CARD_DRINK',
+                            payload: { targetId: p.id, cups: 1, reason: `金字塔第 ${game.pyramidTier} 層被派酒` },
+                          })
+                        }
+                      >
+                        🍻 飲 1 杯
+                      </button>
+                      <button
+                        className="btn btn-crimson btn-sm"
+                        onClick={() =>
+                          dispatch({
+                            type: 'GAME_ACTION',
+                            gameId: 'card_pyramid',
+                            op: 'LOG_CARD_DRINK',
+                            payload: { targetId: p.id, cups: 2, reason: '金字塔吹水被捉雙倍罰飲' },
+                          })
+                        }
+                      >
+                        💥 捉包飲 2 杯
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {game.gameId === 'card_liar' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <strong>🤥 大話啤牌即時計分＆罰飲：</strong>
+              {players.map((p) => (
+                <div
+                  key={p.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    background: 'rgba(255,255,255,0.04)',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <strong>{p.avatar} {p.name}</strong>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      className="btn btn-crimson btn-sm"
+                      onClick={() =>
+                        dispatch({
+                          type: 'GAME_ACTION',
+                          gameId: 'card_liar',
+                          op: 'LOG_CARD_DRINK',
+                          payload: { targetId: p.id, cups: 1, reason: '大話啤牌食晒成疊牌' },
+                        })
+                      }
+                    >
+                      💥 食疊牌罰飲
+                    </button>
+                    <button
+                      className="btn btn-emerald btn-sm"
+                      onClick={() =>
+                        dispatch({
+                          type: 'GAME_ACTION',
+                          gameId: 'card_liar',
+                          op: 'AWARD_CARD_WINNER',
+                          payload: { winnerId: p.id },
+                        })
+                      }
+                    >
+                      🏆 清晒手牌 (+6)
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {game.gameId === 'card_killer' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <strong>😉 現場生存名單＆匿名嫌疑投票：</strong>
+              <div className="player-tile-grid">
+                {players.map((p) => {
+                  const isDead = game.deadPlayerIds.includes(p.id);
+                  const votes = voteCounts[p.id] ?? 0;
+                  return (
+                    <div
+                      key={p.id}
+                      className={`player-tile ${isDead ? '' : 'player-tile--ready'}`}
+                      style={{ opacity: isDead ? 0.55 : 1, flexDirection: 'column', alignItems: 'stretch', gap: 6 }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <strong>{p.avatar} {p.name}</strong>
+                        <span className="status-chip">{isDead ? '💀 已倒地' : '💚 存活'}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem' }}>
+                        <span style={{ color: 'var(--accent-gold)' }}>🕵️ 嫌疑票：{votes}</span>
+                        {!isDead && game.phase === 'ACTIVE' && (
+                          <button
+                            className="btn btn-crimson btn-sm"
+                            onClick={() =>
+                              dispatch({
+                                type: 'GAME_ACTION',
+                                gameId: 'card_killer',
+                                op: 'REPORT_WINK_DEATH',
+                                payload: { victimId: p.id },
+                              })
+                            }
+                          >
+                            💀 中眨眼倒地
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {game.phase === 'ACTIVE' && (
+                <div className="surface-inset" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 700 }}>🎭 攤牌結算（先揀誰係真正殺手）：</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {players.map((p) => (
+                      <button
+                        key={p.id}
+                        className={`cat-pill ${selectedKillerId === p.id ? 'active' : ''}`}
+                        onClick={() => setSelectedKillerId(p.id)}
+                      >
+                        {p.avatar} {p.name}
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                    <button
+                      className="btn btn-emerald btn-sm"
+                      onClick={() =>
+                        dispatch({
+                          type: 'GAME_ACTION',
+                          gameId: 'card_killer',
+                          op: 'REVEAL_KILLER',
+                          payload: { outcome: 'citizens', killerId: selectedKillerId },
+                        })
+                      }
+                    >
+                      🕵️ 市民成功捉中殺手！
+                    </button>
+                    <button
+                      className="btn btn-crimson btn-sm"
+                      onClick={() =>
+                        dispatch({
+                          type: 'GAME_ACTION',
+                          gameId: 'card_killer',
+                          op: 'REVEAL_KILLER',
+                          payload: { outcome: 'killer', killerId: selectedKillerId },
+                        })
+                      }
+                    >
+                      😈 殺手屠場獲勝 (+6 籌碼)
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right Live Event Log */}
+        <div className="surface-inset" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <strong>📜 啤牌局即時戰報</strong>
+          {game.eventLogs.length === 0 ? (
+            <div style={{ color: 'var(--text-muted)', padding: '20px 0', textAlign: 'center' }}>
+              開牌後會喺呢度即時記錄爆笑戰況！
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 340, overflowY: 'auto' }}>
+              {game.eventLogs.map((line, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: 10,
+                    background: 'rgba(255,255,255,0.04)',
+                    fontSize: '0.88rem',
+                  }}
+                >
+                  {line}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+

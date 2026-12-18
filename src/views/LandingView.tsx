@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { CATEGORY_LABELS, GAMES_CATALOG, type GameCatalogItem } from '../data/gamesCatalog';
 import { generateRoomCode, isSupabaseConfigured, listRecentLocalRooms, sanitizeRoomCode } from '../lib/sync';
-import type { GameCategory } from '../types/game';
+import type { GameCategory, RoomPlayMode } from '../types/game';
 
 interface LandingViewProps {
-  onEnterRoom: (roomCode: string, view: 'tv' | 'player', partyTitle?: string, teamCount?: 2 | 3 | 4) => void;
+  onEnterRoom: (
+    roomCode: string,
+    view: 'tv' | 'player',
+    partyTitle?: string,
+    teamCount?: 2 | 3 | 4,
+    playMode?: RoomPlayMode,
+  ) => void;
 }
 
 const DRINK_LEVEL_LABELS: Record<1 | 2 | 3, string> = {
@@ -18,6 +24,7 @@ export function LandingView({ onEnterRoom }: LandingViewProps) {
   const [partyTitle, setPartyTitle] = useState('今夜無醉不歸派對局');
   const [tvRoomCode, setTvRoomCode] = useState(() => generateRoomCode());
   const [teamCount, setTeamCount] = useState<2 | 3 | 4>(2);
+  const [playMode, setPlayMode] = useState<RoomPlayMode>('vote');
   const [joinCode, setJoinCode] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -32,7 +39,7 @@ export function LandingView({ onEnterRoom }: LandingViewProps) {
   const handleStartTv = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = sanitizeRoomCode(tvRoomCode) || generateRoomCode();
-    onEnterRoom(clean, 'tv', partyTitle.trim() || '今夜無醉不歸派對局', teamCount);
+    onEnterRoom(clean, 'tv', partyTitle.trim() || '今夜無醉不歸派對局', teamCount, playMode);
   };
 
   const handleJoinPlayer = (e: React.FormEvent) => {
@@ -168,6 +175,26 @@ export function LandingView({ onEnterRoom }: LandingViewProps) {
                       {cnt} 隊對戰
                     </button>
                   ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="field-label">開局模式（開房後可隨時切換）</span>
+                <div className="segmented-group" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                  <button
+                    type="button"
+                    className={`segmented-btn ${playMode === 'vote' ? 'active' : ''}`}
+                    onClick={() => setPlayMode('vote')}
+                  >
+                    🗳️ 每局投票揀 Game
+                  </button>
+                  <button
+                    type="button"
+                    className={`segmented-btn ${playMode === 'direct' ? 'active' : ''}`}
+                    onClick={() => setPlayMode('direct')}
+                  >
+                    ⚡ 直接開 Game（免投票）
+                  </button>
                 </div>
               </div>
 

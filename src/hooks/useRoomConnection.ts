@@ -10,7 +10,7 @@ import {
   makeId,
   type TransportStatus,
 } from '../lib/sync';
-import type { ActionEnvelope, PlayerAction, RoomState } from '../types/game';
+import type { ActionEnvelope, PlayerAction, RoomPlayMode, RoomState } from '../types/game';
 
 const HOST_ID_KEY = 'nightroom_tv_host_id';
 function getOrCreateHostId(): string {
@@ -40,9 +40,14 @@ function getOrCreatePlayerId(roomCode: string): string {
   }
 }
 
-export function useTvEngine(roomCode: string, partyTitle: string, teamCount: 2 | 3 | 4) {
+export function useTvEngine(
+  roomCode: string,
+  partyTitle: string,
+  teamCount: 2 | 3 | 4,
+  playMode: RoomPlayMode = 'vote',
+) {
   const [state, setState] = useState<RoomState>(() =>
-    createInitialRoomState(roomCode, partyTitle, teamCount),
+    createInitialRoomState(roomCode, partyTitle, teamCount, Date.now(), playMode),
   );
   const [status, setStatus] = useState<TransportStatus>('connecting');
   const [onlineCount, setOnlineCount] = useState<number>(1);
@@ -97,7 +102,7 @@ export function useTvEngine(roomCode: string, partyTitle: string, teamCount: 2 |
         }
         void transport.saveRoomState(existing, hostIdRef.current);
       } else {
-        const fresh = createInitialRoomState(roomCode, partyTitle, teamCount);
+        const fresh = createInitialRoomState(roomCode, partyTitle, teamCount, Date.now(), playMode);
         stateRef.current = fresh;
         setState(fresh);
         if (fresh.mcLine?.id) {
@@ -145,7 +150,7 @@ export function useTvEngine(roomCode: string, partyTitle: string, teamCount: 2 |
       window.clearInterval(tickInterval);
       unsub();
     };
-  }, [roomCode, partyTitle, teamCount, commitState]);
+  }, [roomCode, partyTitle, teamCount, playMode, commitState]);
 
   const dispatchHostAction = useCallback(
     (action: PlayerAction, actorId = 'tv_system') => {

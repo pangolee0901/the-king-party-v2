@@ -1,5 +1,15 @@
 import type { GameId, RoomState } from '../../types/game';
 import {
+  initCardParty,
+  reduceCardParty,
+  tickCardParty,
+} from './cardPartyGames';
+import {
+  initColorSnap,
+  reduceColorSnap,
+  tickColorSnap,
+} from './colorSnapGame';
+import {
   initDpAuction,
   initDpIndian,
   initDpRace,
@@ -82,6 +92,14 @@ export function initActiveGame(gameId: GameId, state: RoomState, now: number): R
       return initNhie(state, now);
     case 'card_ridethebus':
       return initRideTheBus(state, now);
+    case 'card_slap':
+    case 'card_horse':
+    case 'card_pyramid':
+    case 'card_liar':
+    case 'card_killer':
+      return initCardParty(gameId, state, now);
+    case 'color_snap':
+      return initColorSnap(state, now);
     case 'headsup':
       return initHeadsUp(state, now);
     case 'intro_song':
@@ -138,6 +156,14 @@ export function reduceActiveGame(
       return reduceNhie(state, g, playerId, op, payload, now);
     case 'card_ridethebus':
       return reduceRideTheBus(state, g, playerId, op, payload, now);
+    case 'card_slap':
+    case 'card_horse':
+    case 'card_pyramid':
+    case 'card_liar':
+    case 'card_killer':
+      return reduceCardParty(state, g, playerId, op, payload, now);
+    case 'color_snap':
+      return reduceColorSnap(state, g, playerId, op, payload, now);
     case 'headsup':
       return reduceHeadsUp(state, g, playerId, op, payload, now);
     case 'intro_song':
@@ -187,6 +213,14 @@ export function tickActiveGame(state: RoomState, now: number): RoomState {
       return tickNhie(state, g, now);
     case 'card_ridethebus':
       return tickRideTheBus(state, g, now);
+    case 'card_slap':
+    case 'card_horse':
+    case 'card_pyramid':
+    case 'card_liar':
+    case 'card_killer':
+      return tickCardParty(state);
+    case 'color_snap':
+      return tickColorSnap(state, g, now);
     case 'headsup':
       return tickHeadsUp(state, g, now);
     case 'intro_song':

@@ -1,9 +1,4 @@
-import {
-  DRAW_CLASSIC_WORDS,
-  DRAW_FRIEND_SCENARIOS,
-  pickRandom,
-  shuffleArray,
-} from '../../data/gameContent';
+import { DRAW_PROMPTS, shuffleArray } from '../../data/gameContent';
 import { makeId } from '../../lib/sync';
 import type { DrawFriendsGameState, DrawStroke, RoomState } from '../../types/game';
 import {
@@ -16,55 +11,28 @@ import {
 } from '../helpers';
 
 function buildPromptOptions(
-  state: RoomState,
-  drawerId: string | null,
   mode: DrawFriendsGameState['promptMode'],
 ): DrawFriendsGameState['promptOptions'] {
-  const otherPlayers = Object.values(state.players).filter((p) => p.id !== drawerId);
-  const allPlayers = Object.values(state.players);
-  const friendPool = otherPlayers.length > 0 ? otherPlayers : allPlayers;
-
-  const makeFriendOption = (withScenario: boolean) => {
-    if (friendPool.length === 0) {
-      const fallback = pickRandom(DRAW_CLASSIC_WORDS);
-      return { text: fallback.word, targetPlayerName: null, hint: fallback.hint };
-    }
-    const target = pickRandom(friendPool);
-    if (!withScenario) {
-      return {
-        text: target.name,
-        targetPlayerName: target.name,
-        hint: '👥 畫緊今場其中一位 Frd！（純靠外貌／神態／梗！）',
-      };
-    }
-    const action = pickRandom(DRAW_FRIEND_SCENARIOS);
-    return {
-      text: `${target.name} ${action}`,
-      targetPlayerName: target.name,
-      hint: `👥 今場一位 Frd ＋ 爆笑動作（估中佢個名即算中！）`,
-    };
-  };
-
-  if (mode === 'friends') {
-    const opt1 = makeFriendOption(false);
-    const opt2 = makeFriendOption(true);
-    return [opt1, opt2];
+  if (mode === 'all') {
+    const places = shuffleArray(DRAW_PROMPTS.filter((p) => p.category === 'places'));
+    const objects = shuffleArray(DRAW_PROMPTS.filter((p) => p.category === 'objects'));
+    const memes = shuffleArray(DRAW_PROMPTS.filter((p) => p.category === 'memes'));
+    const picked = [places[0], objects[0], memes[0]].filter(Boolean);
+    return picked.map((p) => ({
+      text: p.text,
+      categoryLabel: p.categoryLabel,
+      hint: `${p.categoryLabel} · ${p.hint}`,
+      aliases: p.aliases ?? [],
+    }));
   }
 
-  if (mode === 'classic') {
-    const shuffled = shuffleArray(DRAW_CLASSIC_WORDS);
-    return [
-      { text: shuffled[0].word, targetPlayerName: null, hint: shuffled[0].hint },
-      { text: shuffled[1].word, targetPlayerName: null, hint: shuffled[1].hint },
-    ];
-  }
-
-  // mixed
-  const classic = pickRandom(DRAW_CLASSIC_WORDS);
-  return [
-    makeFriendOption(Math.random() > 0.45),
-    { text: classic.word, targetPlayerName: null, hint: classic.hint },
-  ];
+  const pool = shuffleArray(DRAW_PROMPTS.filter((p) => p.category === mode));
+  return pool.slice(0, 3).map((p) => ({
+    text: p.text,
+    categoryLabel: p.categoryLabel,
+    hint: `${p.categoryLabel} · ${p.hint}`,
+    aliases: p.aliases ?? [],
+  }));
 }
 
 function normalizeGuess(raw: string): string {
@@ -76,9 +44,9 @@ function isGuessMatch(guessText: string, game: DrawFriendsGameState): boolean {
   if (!g) return false;
   const full = normalizeGuess(game.secretPrompt);
   if (g === full || (full.length >= 2 && g.includes(full))) return true;
-  if (game.targetPlayerName) {
-    const target = normalizeGuess(game.targetPlayerName);
-    if (target.length >= 1 && (g === target || g.includes(target))) {
+  for (const alias of game.promptAliases) {
+    const normAlias = normalizeGuess(alias);
+    if (normAlias.length >= 2 && (g === normAlias || g.includes(normAlias))) {
       return true;
     }
   }
@@ -86,14 +54,14 @@ function isGuessMatch(guessText: string, game: DrawFriendsGameState): boolean {
 }
 
 function createDrawRound(
-  state: RoomState,
   round: number,
   drawerId: string | null,
   promptMode: DrawFriendsGameState['promptMode'],
   roundsPlayed: number,
   now: number,
 ): DrawFriendsGameState {
-  const options = buildPromptOptions(state, drawerId, promptMode);
+  const options = buildPromptOptions(promptMode);
+  const first = options[0];
   return {
     gameId: 'draw_friends',
     promptMode,
@@ -101,9 +69,9 @@ function createDrawRound(
     drawerId,
     status: 'PICK_PROMPT',
     promptOptions: options,
-    secretPrompt: options[0]?.text ?? '菠蘿油',
-    targetPlayerName: options[0]?.targetPlayerName ?? null,
-    promptHint: options[0]?.hint ?? '港式題目',
+    secretPrompt: first?.text ?? '菠蘿油',
+    promptAliases: first?.aliases ?? [],
+    promptHint: first?.hint ?? '📦 物件美食',
     strokes: [],
     guesses: [],
     winnerId: null,
@@ -116,12 +84,12 @@ export function initDrawFriends(state: RoomState, now: number): RoomState {
   const pids = getSortedPlayerIds(state);
   const drawerId = pids[0] ?? null;
   const drawer = drawerId ? state.players[drawerId] : null;
-  const game = createDrawRound(state, 1, drawerId, 'friends', 0, now);
+  const game = createDrawRound(1, drawerId, 'all', 0, now);
   let next: RoomState = { ...state, activeGame: game };
   next = emitCue(next, 'card', now);
   next = sayMc(
     next,
-    `猜猜畫畫啲 Frd 開波！第 1 棒靈魂畫師係 ${drawer?.name ?? '畫師'}，請喺手機 2 選 1 秘密題目開始畫畫！`,
+    `猜猜畫畫開波！第 1 棒靈魂畫師係 ${drawer?.name ?? '畫師'}，請喺手機 3 選 1 秘密題目（地點、物件定 Meme）開始畫畫！`,
     'welcome',
     now,
   );
@@ -208,24 +176,22 @@ export function reduceDrawFriends(
   const pids = getSortedPlayerIds(state);
 
   if (op === 'SET_PROMPT_MODE' && game.status !== 'DRAWING') {
-    const mode = String(payload.mode || 'friends') as DrawFriendsGameState['promptMode'];
-    const valid = ['friends', 'classic', 'mixed'].includes(mode) ? mode : 'friends';
-    const nextGame = createDrawRound(state, game.round, game.drawerId, valid, game.roundsPlayed, now);
-    return sayMc(
-      { ...state, activeGame: nextGame },
-      valid === 'friends'
-        ? '已切換為「畫今場啲 Frd」主題！'
-        : valid === 'classic'
-          ? '已切換為「港式爆笑詞庫」主題！'
-          : '已切換為「混合大亂鬥」主題！',
-      'calm',
-      now,
-    );
+    const mode = String(payload.mode || 'all') as DrawFriendsGameState['promptMode'];
+    const valid = ['all', 'places', 'objects', 'memes'].includes(mode) ? mode : 'all';
+    const nextGame = createDrawRound(game.round, game.drawerId, valid, game.roundsPlayed, now);
+    const labelMap: Record<DrawFriendsGameState['promptMode'], string> = {
+      all: '全場大雜燴（地點＋物件＋Meme）',
+      places: '地點＆旅遊',
+      objects: '日常物件＆美食',
+      memes: '港式 Meme＆動作',
+    };
+    return sayMc({ ...state, activeGame: nextGame }, `已切換題庫為「${labelMap[valid]}」！`, 'calm', now);
   }
 
   if (op === 'PICK_PROMPT' && game.status === 'PICK_PROMPT') {
     if (game.drawerId && playerId !== game.drawerId && playerId !== 'tv_system') return state;
-    const idx = Number(payload.index) === 1 ? 1 : 0;
+    const rawIdx = Number(payload.index);
+    const idx = Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < game.promptOptions.length ? rawIdx : 0;
     const chosen = game.promptOptions[idx] ?? game.promptOptions[0];
     if (!chosen) return state;
     const drawer = game.drawerId ? state.players[game.drawerId] : null;
@@ -233,7 +199,7 @@ export function reduceDrawFriends(
       ...game,
       status: 'DRAWING',
       secretPrompt: chosen.text,
-      targetPlayerName: chosen.targetPlayerName,
+      promptAliases: chosen.aliases,
       promptHint: chosen.hint,
       strokes: [],
       guesses: [],
@@ -341,7 +307,6 @@ export function reduceDrawFriends(
     const nextDrawerId = pids.length > 0 ? pids[(curIdx + 1) % pids.length] : null;
     const nextDrawer = nextDrawerId ? state.players[nextDrawerId] : null;
     const nextGame = createDrawRound(
-      state,
       game.round + 1,
       nextDrawerId,
       game.promptMode,
@@ -352,7 +317,7 @@ export function reduceDrawFriends(
     next = emitCue(next, 'card', now);
     next = sayMc(
       next,
-      `第 ${nextGame.round} 局交棒俾 ${nextDrawer?.name ?? '下一位畫師'}！請喺手機揀題目開始畫！`,
+      `第 ${nextGame.round} 局交棒俾 ${nextDrawer?.name ?? '下一位畫師'}！請喺手機 3 選 1 開始畫！`,
       'hype',
       now,
     );
@@ -363,7 +328,7 @@ export function reduceDrawFriends(
     return finishGameToSummary(
       state,
       'draw_friends',
-      `猜猜畫畫啲 Frd 一共畫咗 ${Math.max(game.roundsPlayed, game.round)} 輪靈魂神作！`,
+      `猜猜畫畫一共畫咗 ${Math.max(game.roundsPlayed, game.round)} 輪靈魂神作！`,
       [],
       now,
     );

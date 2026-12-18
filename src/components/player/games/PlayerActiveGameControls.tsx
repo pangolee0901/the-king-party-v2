@@ -19,6 +19,8 @@ import {
   PlayerSongQuizControls,
 } from './PlayerInteractiveGames';
 import {
+  PlayerCardPartyControls,
+  PlayerColorSnapControls,
   PlayerDrawFriendsControls,
   PlayerIntroSongControls,
   PlayerMemoryPokerControls,
@@ -46,12 +48,20 @@ export function PlayerActiveGameControls({ state, playerId, sendAction }: Player
       return <PlayerNhieControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'card_ridethebus':
       return <PlayerRideTheBusControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'card_slap':
+    case 'card_horse':
+    case 'card_pyramid':
+    case 'card_liar':
+    case 'card_killer':
+      return <PlayerCardPartyControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'headsup':
       return <PlayerHeadsUpControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'intro_song':
       return <PlayerIntroSongControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'draw_friends':
       return <PlayerDrawFriendsControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'color_snap':
+      return <PlayerColorSnapControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'songquiz':
       return <PlayerSongQuizControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'blind10':

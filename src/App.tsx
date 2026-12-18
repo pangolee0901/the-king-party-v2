@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { sanitizeRoomCode } from './lib/sync';
+import type { RoomPlayMode } from './types/game';
 import { LandingView } from './views/LandingView';
 import { PlayerView } from './views/PlayerView';
 import { TvView } from './views/TvView';
@@ -9,11 +10,12 @@ interface RouteParams {
   view: 'landing' | 'tv' | 'player';
   partyTitle: string;
   teamCount: 2 | 3 | 4;
+  playMode: RoomPlayMode;
 }
 
 function parseUrlParams(): RouteParams {
   if (typeof window === 'undefined') {
-    return { roomCode: '', view: 'landing', partyTitle: '今夜無醉不歸派對局', teamCount: 2 };
+    return { roomCode: '', view: 'landing', partyTitle: '今夜無醉不歸派對局', teamCount: 2, playMode: 'vote' };
   }
   const sp = new URLSearchParams(window.location.search);
   const roomCode = sanitizeRoomCode(sp.get('room'));
@@ -23,7 +25,8 @@ function parseUrlParams(): RouteParams {
   const partyTitle = sp.get('title') || '今夜無醉不歸派對局';
   const rawTeams = Number(sp.get('teams'));
   const teamCount: 2 | 3 | 4 = rawTeams === 3 ? 3 : rawTeams === 4 ? 4 : 2;
-  return { roomCode, view, partyTitle, teamCount };
+  const playMode: RoomPlayMode = sp.get('mode') === 'direct' ? 'direct' : 'vote';
+  return { roomCode, view, partyTitle, teamCount, playMode };
 }
 
 export default function App() {
@@ -44,6 +47,9 @@ export default function App() {
         if (next.view === 'tv' && next.partyTitle) {
           sp.set('title', next.partyTitle);
           sp.set('teams', String(next.teamCount));
+          if (next.playMode === 'direct') {
+            sp.set('mode', 'direct');
+          }
         }
       }
       const qs = sp.toString();
@@ -59,8 +65,9 @@ export default function App() {
         roomCode={route.roomCode}
         initialPartyTitle={route.partyTitle}
         initialTeamCount={route.teamCount}
+        initialPlayMode={route.playMode}
         onBackHome={() =>
-          navigate({ roomCode: '', view: 'landing', partyTitle: '今夜無醉不歸派對局', teamCount: 2 })
+          navigate({ roomCode: '', view: 'landing', partyTitle: '今夜無醉不歸派對局', teamCount: 2, playMode: 'vote' })
         }
       />
     );
@@ -71,7 +78,7 @@ export default function App() {
       <PlayerView
         roomCode={route.roomCode}
         onBackHome={() =>
-          navigate({ roomCode: '', view: 'landing', partyTitle: '今夜無醉不歸派對局', teamCount: 2 })
+          navigate({ roomCode: '', view: 'landing', partyTitle: '今夜無醉不歸派對局', teamCount: 2, playMode: 'vote' })
         }
       />
     );
@@ -79,8 +86,8 @@ export default function App() {
 
   return (
     <LandingView
-      onEnterRoom={(roomCode, view, partyTitle = '今夜無醉不歸派對局', teamCount = 2) =>
-        navigate({ roomCode, view, partyTitle, teamCount })
+      onEnterRoom={(roomCode, view, partyTitle = '今夜無醉不歸派對局', teamCount = 2, playMode = 'vote') =>
+        navigate({ roomCode, view, partyTitle, teamCount, playMode })
       }
     />
   );

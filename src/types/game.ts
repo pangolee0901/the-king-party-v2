@@ -6,13 +6,22 @@ export type PropTeamGameId =
   | 'tb_spoons'
   | 'tb_pokerteam';
 
+export type CardPartyGameId =
+  | 'card_slap'
+  | 'card_horse'
+  | 'card_pyramid'
+  | 'card_liar'
+  | 'card_killer';
+
 export type GameId =
   | 'taboo'
   | 'kingscup'
   | 'bomb'
   | 'nhie'
   | 'card_ridethebus'
+  | CardPartyGameId
   | 'headsup'
+  | 'color_snap'
   | 'intro_song'
   | 'draw_friends'
   | 'songquiz'
@@ -32,6 +41,8 @@ export type GameCategory =
   | 'teambuilding'
   | 'devils_plan'
   | 'duel_wheel';
+
+export type RoomPlayMode = 'vote' | 'direct';
 
 export type RoomPhase =
   | 'LOBBY'
@@ -390,19 +401,73 @@ export interface DrawGuessItem {
 
 export interface DrawFriendsGameState {
   gameId: 'draw_friends';
-  promptMode: 'friends' | 'classic' | 'mixed';
+  promptMode: 'all' | 'places' | 'objects' | 'memes';
   round: number;
   drawerId: string | null;
   status: 'PICK_PROMPT' | 'DRAWING' | 'ROUND_END';
-  promptOptions: { text: string; targetPlayerName: string | null; hint: string }[];
+  promptOptions: { text: string; categoryLabel: string; hint: string; aliases: string[] }[];
   secretPrompt: string;
-  targetPlayerName: string | null;
+  promptAliases: string[];
   promptHint: string;
   strokes: DrawStroke[];
   guesses: DrawGuessItem[];
   winnerId: string | null;
   phaseDeadline: number | null;
   roundsPlayed: number;
+}
+
+export interface ColorSnapSubmission {
+  playerId: string;
+  playerName: string;
+  imageDataUrl: string; // compact JPEG dataURL (~6-12 KB)
+  matchScore: number; // 0..100
+  coveragePct: number; // 0..100
+  detectedHex: string;
+  detectedColorName: string;
+  roast: string;
+  submittedAt: number;
+}
+
+export interface ColorSnapGameState {
+  gameId: 'color_snap';
+  round: number;
+  durationSec: 30 | 45 | 60;
+  phase: 'HUNTING' | 'JUDGED';
+  phaseDeadline: number | null;
+  targetColorId: string;
+  targetColorName: string;
+  targetColorHex: string;
+  targetColorRgb: [number, number, number];
+  targetColorEmoji: string;
+  submissions: Record<string, ColorSnapSubmission>;
+  bestPlayerId: string | null;
+  worstPlayerId: string | null;
+  verdictHeadline: string | null;
+  usedColorIds: string[];
+}
+
+export type CardSuitKey = '♠' | '♥' | '♣' | '♦';
+
+export interface CardPartyGameState {
+  gameId: CardPartyGameId;
+  round: number;
+  phase: 'BETTING' | 'ACTIVE' | 'VOTING' | 'SETTLED';
+  /** For card_horse: 4 Ace horses pos 0..6, 6 obstacle cards (flipped when all 4 pass row) */
+  horsePositions: Record<CardSuitKey, number>;
+  horseBets: Record<string, { suit: CardSuitKey; cups: number }>;
+  horseObstacles: { suit: CardSuitKey; flipped: boolean }[];
+  horseWinnerSuit: CardSuitKey | null;
+  lastFlippedCard: PlayingCardData | null;
+  /** For card_pyramid: current tier 1..5 (1啖, 2啖, 3啖, 半杯, 1整杯) */
+  pyramidTier: 1 | 2 | 3 | 4 | 5;
+  /** For card_slap: current spoken rank index 0..12 (A..K) */
+  slapCountIdx: number;
+  /** For card_killer: players who dramatically died from wink + anonymous accusation votes */
+  deadPlayerIds: string[];
+  killerVotes: Record<string, string>;
+  /** Shared logs & round winner summary */
+  eventLogs: string[];
+  summaryText: string | null;
 }
 
 export interface MemoryPokerHandEval {
@@ -468,7 +533,9 @@ export type ActiveGameState =
   | BombGameState
   | NhieGameState
   | RideTheBusGameState
+  | CardPartyGameState
   | HeadsUpGameState
+  | ColorSnapGameState
   | IntroSongGameState
   | DrawFriendsGameState
   | SongQuizGameState
@@ -501,6 +568,7 @@ export interface RoomState {
   roomCode: string;
   partyTitle: string;
   createdAt: number;
+  playMode?: RoomPlayMode;
   phase: RoomPhase;
   phaseStartedAt: number;
   phaseDeadline: number | null;
@@ -559,6 +627,18 @@ export type PlayerAction =
   | {
       type: 'START_TEAM_DRAFT';
       teamCount?: 2 | 3 | 4;
+    }
+  | {
+      type: 'SET_PLAY_MODE';
+      playMode: RoomPlayMode;
+    }
+  | {
+      type: 'OPEN_GAME_PICKER';
+    }
+  | {
+      type: 'LAUNCH_GAME_DIRECT';
+      gameId: GameId;
+      skipIntro?: boolean;
     }
   | {
       type: 'SWITCH_TEAM';

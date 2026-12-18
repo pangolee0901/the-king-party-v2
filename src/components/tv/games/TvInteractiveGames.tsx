@@ -107,7 +107,7 @@ export function TvSongQuizStage({ state, game, dispatch }: TvGameProps<SongQuizG
     <div className="surface-card game-stage-panel">
       <div className="game-stage-head">
         <div>
-          <h2 className="display-heading" style={{ fontSize: '1.6rem' }}>🎤 極速搶答大戰・第 {game.round} 題</h2>
+          <h2 className="display-heading" style={{ fontSize: '1.6rem' }}>🎤 Emoji 估歌仔・第 {game.round} 首</h2>
           <span className="status-chip">{game.clueTitle}</span>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -116,7 +116,7 @@ export function TvSongQuizStage({ state, game, dispatch }: TvGameProps<SongQuizG
             className="btn btn-surface btn-sm"
             onClick={() => dispatch({ type: 'GAME_ACTION', gameId: 'songquiz', op: 'NEXT_ROUND' })}
           >
-            ⏭️ 下一題
+            ⏭️ 下一首
           </button>
           <button
             className="btn btn-gold btn-sm"
@@ -128,7 +128,7 @@ export function TvSongQuizStage({ state, game, dispatch }: TvGameProps<SongQuizG
       </div>
 
       <div className="surface-inset" style={{ padding: 28, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div className="display-heading" style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.5rem)', fontWeight: 900 }}>
+        <div className="display-heading" style={{ fontSize: 'clamp(2.2rem, 5vw, 3.6rem)', fontWeight: 900, letterSpacing: '0.08em' }}>
           {game.cluePrompt}
         </div>
 
@@ -141,17 +141,17 @@ export function TvSongQuizStage({ state, game, dispatch }: TvGameProps<SongQuizG
 
         {game.status === 'OPEN_BUZZ' && (
           <div style={{ fontSize: '1.2rem', color: 'var(--accent-emerald)', fontWeight: 800 }}>
-            🟢 搶答閘口開放中！快撳手機搶咪！
+            🟢 搶答閘口開放中！睇 Emoji 估出唯一歌名即刻搶咪！
           </div>
         )}
 
         {game.status === 'JUDGING' && fastest && (
           <div style={{ padding: 18, borderRadius: 14, background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.35)' }}>
             <div style={{ fontSize: '1.5rem', fontWeight: 900 }}>
-              🚨 #{1} 最快搶到：{fastest.playerName}！
+              🚨 #1 最快搶到：{fastest.playerName}！
             </div>
             <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
-              請大聲講出答案！全場其他手機公投：✅ 答啱 ({yes}) vs ❌ 答錯 ({no})
+              請大聲講出唯一正確歌名！全場其他手機公投：✅ 答啱 ({yes}) vs ❌ 答錯 ({no})
             </p>
             {game.buzzes.length > 1 && (
               <div style={{ marginTop: 8, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
@@ -164,8 +164,8 @@ export function TvSongQuizStage({ state, game, dispatch }: TvGameProps<SongQuizG
         {game.status === 'REVEALED' && (
           <div style={{ padding: 18, borderRadius: 14, background: 'rgba(16,185,129,0.12)' }}>
             <div style={{ fontSize: '1.25rem', fontWeight: 900 }}>{game.lastOutcome}</div>
-            <div style={{ color: 'var(--accent-gold-strong)', marginTop: 6, fontWeight: 700 }}>
-              參考答案：{game.answer}
+            <div style={{ color: 'var(--accent-gold-strong)', marginTop: 6, fontWeight: 800, fontSize: '1.2rem' }}>
+              唯一正確歌名：{game.answer}
             </div>
           </div>
         )}
