@@ -26,6 +26,15 @@ import {
   PlayerMemoryPokerControls,
   PlayerPropTeamControls,
 } from './PlayerNewGames';
+import {
+  PlayerDecibelSniperControls,
+  PlayerDontLaughControls,
+  PlayerFaceMimicControls,
+  PlayerHoleWallControls,
+  PlayerLongNoteControls,
+  PlayerReverseVoiceControls,
+  PlayerSteadyHandControls,
+} from './PlayerSensorGames';
 
 interface PlayerActiveGameControlsProps {
   state: RoomState;
@@ -62,6 +71,20 @@ export function PlayerActiveGameControls({ state, playerId, sendAction }: Player
       return <PlayerDrawFriendsControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'color_snap':
       return <PlayerColorSnapControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'hole_wall':
+      return <PlayerHoleWallControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'face_mimic':
+      return <PlayerFaceMimicControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'reverse_voice':
+      return <PlayerReverseVoiceControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'long_note':
+      return <PlayerLongNoteControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'decibel_sniper':
+      return <PlayerDecibelSniperControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'dont_laugh':
+      return <PlayerDontLaughControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'steady_hand':
+      return <PlayerSteadyHandControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'songquiz':
       return <PlayerSongQuizControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'blind10':

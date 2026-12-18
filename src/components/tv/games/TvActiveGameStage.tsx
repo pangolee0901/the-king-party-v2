@@ -26,6 +26,15 @@ import {
   TvMemoryPokerStage,
   TvPropTeamStage,
 } from './TvNewGames';
+import {
+  TvDecibelSniperStage,
+  TvDontLaughStage,
+  TvFaceMimicStage,
+  TvHoleWallStage,
+  TvLongNoteStage,
+  TvReverseVoiceStage,
+  TvSteadyHandStage,
+} from './TvSensorGames';
 
 interface TvActiveGameStageProps {
   state: RoomState;
@@ -61,6 +70,20 @@ export function TvActiveGameStage({ state, dispatch }: TvActiveGameStageProps) {
       return <TvDrawFriendsStage state={state} game={g} dispatch={dispatch} />;
     case 'color_snap':
       return <TvColorSnapStage state={state} game={g} dispatch={dispatch} />;
+    case 'hole_wall':
+      return <TvHoleWallStage state={state} game={g} dispatch={dispatch} />;
+    case 'face_mimic':
+      return <TvFaceMimicStage state={state} game={g} dispatch={dispatch} />;
+    case 'reverse_voice':
+      return <TvReverseVoiceStage state={state} game={g} dispatch={dispatch} />;
+    case 'long_note':
+      return <TvLongNoteStage state={state} game={g} dispatch={dispatch} />;
+    case 'decibel_sniper':
+      return <TvDecibelSniperStage state={state} game={g} dispatch={dispatch} />;
+    case 'dont_laugh':
+      return <TvDontLaughStage state={state} game={g} dispatch={dispatch} />;
+    case 'steady_hand':
+      return <TvSteadyHandStage state={state} game={g} dispatch={dispatch} />;
     case 'songquiz':
       return <TvSongQuizStage state={state} game={g} dispatch={dispatch} />;
     case 'blind10':

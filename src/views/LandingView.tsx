@@ -63,6 +63,7 @@ export function LandingView({ onEnterRoom }: LandingViewProps) {
 
   const categoryCounts: Record<GameCategory | 'all', number> = {
     all: GAMES_CATALOG.length,
+    camera_mic: GAMES_CATALOG.filter((g) => g.category === 'camera_mic').length,
     drinking: GAMES_CATALOG.filter((g) => g.category === 'drinking').length,
     interactive: GAMES_CATALOG.filter((g) => g.category === 'interactive').length,
     teambuilding: GAMES_CATALOG.filter((g) => g.category === 'teambuilding').length,

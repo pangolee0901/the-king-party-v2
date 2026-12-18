@@ -1,5 +1,29 @@
 import type { GameId, RoomState } from '../../types/game';
 import {
+  initDecibelSniper,
+  initDontLaugh,
+  initLongNote,
+  initReverseVoice,
+  initSteadyHand,
+  reduceDecibelSniper,
+  reduceDontLaugh,
+  reduceLongNote,
+  reduceReverseVoice,
+  reduceSteadyHand,
+  tickDecibelSniper,
+  tickDontLaugh,
+  tickLongNote,
+  tickSteadyHand,
+} from './audioGyroGames';
+import {
+  initFaceMimic,
+  initHoleWall,
+  reduceFaceMimic,
+  reduceHoleWall,
+  tickFaceMimic,
+  tickHoleWall,
+} from './cameraGames';
+import {
   initCardParty,
   reduceCardParty,
   tickCardParty,
@@ -100,6 +124,20 @@ export function initActiveGame(gameId: GameId, state: RoomState, now: number): R
       return initCardParty(gameId, state, now);
     case 'color_snap':
       return initColorSnap(state, now);
+    case 'hole_wall':
+      return initHoleWall(state, now);
+    case 'face_mimic':
+      return initFaceMimic(state, now);
+    case 'reverse_voice':
+      return initReverseVoice(state, now);
+    case 'long_note':
+      return initLongNote(state, now);
+    case 'decibel_sniper':
+      return initDecibelSniper(state, now);
+    case 'dont_laugh':
+      return initDontLaugh(state, now);
+    case 'steady_hand':
+      return initSteadyHand(state, now);
     case 'headsup':
       return initHeadsUp(state, now);
     case 'intro_song':
@@ -164,6 +202,20 @@ export function reduceActiveGame(
       return reduceCardParty(state, g, playerId, op, payload, now);
     case 'color_snap':
       return reduceColorSnap(state, g, playerId, op, payload, now);
+    case 'hole_wall':
+      return reduceHoleWall(state, g, playerId, op, payload, now);
+    case 'face_mimic':
+      return reduceFaceMimic(state, g, playerId, op, payload, now);
+    case 'reverse_voice':
+      return reduceReverseVoice(state, g, playerId, op, payload, now);
+    case 'long_note':
+      return reduceLongNote(state, g, playerId, op, payload, now);
+    case 'decibel_sniper':
+      return reduceDecibelSniper(state, g, playerId, op, payload, now);
+    case 'dont_laugh':
+      return reduceDontLaugh(state, g, playerId, op, payload, now);
+    case 'steady_hand':
+      return reduceSteadyHand(state, g, playerId, op, payload, now);
     case 'headsup':
       return reduceHeadsUp(state, g, playerId, op, payload, now);
     case 'intro_song':
@@ -221,6 +273,20 @@ export function tickActiveGame(state: RoomState, now: number): RoomState {
       return tickCardParty(state);
     case 'color_snap':
       return tickColorSnap(state, g, now);
+    case 'hole_wall':
+      return tickHoleWall(state, g, now);
+    case 'face_mimic':
+      return tickFaceMimic(state, g, now);
+    case 'reverse_voice':
+      return state;
+    case 'long_note':
+      return tickLongNote(state, g, now);
+    case 'decibel_sniper':
+      return tickDecibelSniper(state, g, now);
+    case 'dont_laugh':
+      return tickDontLaugh(state, g, now);
+    case 'steady_hand':
+      return tickSteadyHand(state, g, now);
     case 'headsup':
       return tickHeadsUp(state, g, now);
     case 'intro_song':

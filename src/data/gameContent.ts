@@ -930,6 +930,353 @@ export const POKER_TEAM_HAND_SCORES: { label: string; pts: number }[] = [
   { label: '同花順 Straight Flush', pts: 15 },
 ];
 
+/* ==================== 7 NEW CAMERA / MIC / GYRO GAME CONTENT ==================== */
+
+export interface HoleWallShapeDef {
+  id: string;
+  mode: 'solo' | 'duo';
+  title: string;
+  emoji: string;
+  hint: string;
+  difficulty: 1 | 2 | 3;
+  /** SVG path(s) in 0..320 x 0..240 normalized viewBox representing the CUTOUT HOLE (where body must fit inside) */
+  holePathD: string;
+  /** Target anchor points (0..1 normalized x, y) the body should reach to prove pose accuracy */
+  targetAnchors: { x: number; y: number; label: string }[];
+}
+
+export const HOLE_WALL_SHAPES: HoleWallShapeDef[] = [
+  // ---- SOLO SHAPES (8) ----
+  {
+    id: 'solo_star',
+    mode: 'solo',
+    title: '海星大字型',
+    emoji: '⭐',
+    hint: '雙手張開斜舉、雙腳大步擘開企穩！',
+    difficulty: 1,
+    holePathD:
+      'M 160 22 C 180 22 184 44 180 62 L 266 72 C 282 74 282 104 264 106 L 194 108 L 196 146 L 244 218 C 250 228 222 238 210 228 L 160 166 L 110 228 C 98 238 70 228 76 218 L 124 146 L 126 108 L 56 106 C 38 104 38 74 54 72 L 140 62 C 136 44 140 22 160 22 Z',
+    targetAnchors: [
+      { x: 0.5, y: 0.18, label: '頭' },
+      { x: 0.22, y: 0.37, label: '右手' },
+      { x: 0.78, y: 0.37, label: '左手' },
+      { x: 0.32, y: 0.86, label: '右腳' },
+      { x: 0.68, y: 0.86, label: '左腳' },
+    ],
+  },
+  {
+    id: 'solo_flamingo',
+    mode: 'solo',
+    title: '金雞獨立鶴形拳',
+    emoji: '🦩',
+    hint: '單腳企穩，另一隻腳屈起抬高，雙手平舉保平衡！',
+    difficulty: 2,
+    holePathD:
+      'M 160 20 C 182 20 186 48 180 64 L 258 86 C 272 90 266 116 250 114 L 190 106 L 190 132 L 240 144 C 254 148 248 176 230 174 L 186 164 L 184 228 C 184 236 144 236 144 228 L 142 150 L 130 108 L 66 114 C 50 116 44 90 58 86 L 140 64 C 134 48 138 20 160 20 Z',
+    targetAnchors: [
+      { x: 0.5, y: 0.18, label: '頭' },
+      { x: 0.22, y: 0.42, label: '伸左手' },
+      { x: 0.76, y: 0.42, label: '伸右手' },
+      { x: 0.51, y: 0.88, label: '企地腳' },
+    ],
+  },
+  {
+    id: 'solo_crab',
+    mode: 'solo',
+    title: '橫行螃蟹深蹲',
+    emoji: '🦀',
+    hint: '深蹲擘大雙腳，雙手屈肘舉起扮蟹鉗！',
+    difficulty: 2,
+    holePathD:
+      'M 160 58 C 184 58 188 84 182 98 L 222 98 L 222 60 C 222 44 256 44 256 60 L 256 122 C 256 134 242 138 228 136 L 198 136 L 204 166 L 250 176 L 250 228 C 250 236 212 236 212 228 L 210 198 L 160 186 L 110 198 L 108 228 C 108 236 70 236 70 228 L 70 176 L 116 166 L 122 136 L 92 136 C 78 138 64 134 64 122 L 64 60 C 64 44 98 44 98 60 L 98 98 L 138 98 C 132 84 136 58 160 58 Z',
+    targetAnchors: [
+      { x: 0.5, y: 0.34, label: '頭' },
+      { x: 0.25, y: 0.32, label: '右蟹鉗' },
+      { x: 0.75, y: 0.32, label: '左蟹鉗' },
+      { x: 0.28, y: 0.86, label: '右腳' },
+      { x: 0.72, y: 0.86, label: '左腳' },
+    ],
+  },
+  {
+    id: 'solo_superman',
+    mode: 'solo',
+    title: '超人斜身起飛',
+    emoji: '🦸',
+    hint: '成個人向右傾側，右手高舉指天、左腳向後拉直！',
+    difficulty: 3,
+    holePathD:
+      'M 232 24 C 248 20 264 38 250 54 L 212 96 L 224 114 L 186 154 L 210 224 C 214 236 178 238 172 226 L 146 176 L 82 214 C 66 222 52 196 66 184 L 136 138 L 116 112 L 70 120 C 54 122 50 96 66 92 L 132 82 L 174 52 C 178 32 198 22 214 34 Z',
+    targetAnchors: [
+      { x: 0.62, y: 0.26, label: '頭' },
+      { x: 0.74, y: 0.16, label: '高舉手' },
+      { x: 0.26, y: 0.82, label: '後伸腳' },
+      { x: 0.6, y: 0.86, label: '支撐腳' },
+    ],
+  },
+  {
+    id: 'solo_y_cheer',
+    mode: 'solo',
+    title: 'Y 字舉高雙手歡呼',
+    emoji: '🙌',
+    hint: '雙腳拍埋企直，雙手高高舉起成個大 Y 字！',
+    difficulty: 1,
+    holePathD:
+      'M 160 36 C 180 36 184 62 180 78 L 228 24 C 242 12 268 30 254 48 L 196 114 L 194 228 C 194 236 126 236 126 228 L 124 114 L 66 48 C 52 30 78 12 92 24 L 140 78 C 136 62 140 36 160 36 Z',
+    targetAnchors: [
+      { x: 0.5, y: 0.24, label: '頭' },
+      { x: 0.24, y: 0.16, label: '右手' },
+      { x: 0.76, y: 0.16, label: '左手' },
+      { x: 0.5, y: 0.86, label: '雙腳拍埋' },
+    ],
+  },
+  {
+    id: 'solo_disco',
+    mode: 'solo',
+    title: '迪斯可單手指天',
+    emoji: '🕺',
+    hint: '一隻手斜指右上角天花板，另一隻手插腰，雙腳微張！',
+    difficulty: 2,
+    holePathD:
+      'M 160 28 C 180 28 184 54 180 68 L 254 20 C 270 12 286 36 270 50 L 198 106 L 200 150 L 226 226 C 230 236 196 238 190 226 L 160 166 L 130 226 C 124 238 90 236 94 226 L 120 150 L 82 134 C 66 126 70 96 90 92 L 138 82 C 134 54 140 28 160 28 Z',
+    targetAnchors: [
+      { x: 0.5, y: 0.22, label: '頭' },
+      { x: 0.82, y: 0.16, label: '指天手' },
+      { x: 0.28, y: 0.48, label: '插腰手' },
+      { x: 0.36, y: 0.86, label: '右腳' },
+      { x: 0.64, y: 0.86, label: '左腳' },
+    ],
+  },
+  {
+    id: 'solo_squat_ball',
+    mode: 'solo',
+    title: '縮骨功踎低變波',
+    emoji: '🍙',
+    hint: '成個人縮成一舊飯糰踎低，頭同手全部縮入低矮拱洞！',
+    difficulty: 2,
+    holePathD:
+      'M 160 112 C 218 112 238 164 238 228 C 238 236 82 236 82 228 C 82 164 102 112 160 112 Z',
+    targetAnchors: [
+      { x: 0.5, y: 0.6, label: '低頭縮身' },
+      { x: 0.38, y: 0.82, label: '縮手縮腳' },
+      { x: 0.62, y: 0.82, label: '企穩踎低' },
+    ],
+  },
+  {
+    id: 'solo_archer',
+    mode: 'solo',
+    title: '拉弓箭步神射手',
+    emoji: '🏹',
+    hint: '弓箭步大幅跨開，左手拉弓水平伸直，右手拉弦！',
+    difficulty: 3,
+    holePathD:
+      'M 156 30 C 178 30 184 56 178 72 L 284 74 C 298 76 298 106 282 108 L 194 110 L 196 146 L 268 220 C 276 232 246 238 234 228 L 160 172 L 94 228 C 82 238 52 232 60 220 L 122 146 L 122 112 L 80 112 C 64 112 64 78 80 78 L 134 76 C 130 56 134 30 156 30 Z',
+    targetAnchors: [
+      { x: 0.49, y: 0.22, label: '頭' },
+      { x: 0.84, y: 0.38, label: '伸直拉弓手' },
+      { x: 0.26, y: 0.88, label: '後弓步腳' },
+      { x: 0.78, y: 0.88, label: '前弓步腳' },
+    ],
+  },
+
+  // ---- DUO SHAPES (6) ----
+  {
+    id: 'duo_heart',
+    mode: 'duo',
+    title: '雙人巨型心心合體',
+    emoji: '🫶',
+    hint: '2 個人面對面站立，雙手高舉喺頭頂合埋砌成一個巨型愛心洞！',
+    difficulty: 2,
+    holePathD:
+      'M 160 66 C 184 22 254 22 258 84 L 262 226 C 262 236 186 236 186 226 L 186 124 L 160 108 L 134 124 L 134 226 C 134 236 58 236 58 226 L 62 84 C 66 22 136 22 160 66 Z',
+    targetAnchors: [
+      { x: 0.32, y: 0.36, label: '左邊隊友' },
+      { x: 0.68, y: 0.36, label: '右邊隊友' },
+      { x: 0.5, y: 0.28, label: '頭頂合體手' },
+      { x: 0.3, y: 0.86, label: '左隊友腳' },
+      { x: 0.7, y: 0.86, label: '右隊友腳' },
+    ],
+  },
+  {
+    id: 'duo_high_low',
+    mode: 'duo',
+    title: '雙人一高一低潛行',
+    emoji: '🏔️',
+    hint: '左邊隊友直企高舉雙手，右邊隊友全程踎低縮埋一舊！',
+    difficulty: 2,
+    holePathD:
+      'M 96 20 C 122 20 132 48 132 76 L 140 128 L 222 128 C 258 128 276 164 276 228 C 276 236 48 236 48 228 L 54 76 C 54 48 70 20 96 20 Z',
+    targetAnchors: [
+      { x: 0.3, y: 0.22, label: '高企隊友頭' },
+      { x: 0.3, y: 0.85, label: '高企隊友腳' },
+      { x: 0.7, y: 0.68, label: '踎低隊友' },
+    ],
+  },
+  {
+    id: 'duo_twin_v',
+    mode: 'duo',
+    title: '雙人左右爆開 V 字',
+    emoji: '👯',
+    hint: '2 個人背靠背貼實，各自向外斜舉外邊隻手同張開外腳！',
+    difficulty: 2,
+    holePathD:
+      'M 118 28 C 142 28 152 54 160 72 C 168 54 178 28 202 28 C 224 28 228 54 222 72 L 288 52 C 304 48 308 78 292 86 L 236 112 L 274 222 C 278 234 240 238 232 226 L 194 164 L 160 164 L 126 164 L 88 226 C 80 238 42 234 46 222 L 84 112 L 28 86 C 12 78 16 48 32 52 L 98 72 C 92 54 96 28 118 28 Z',
+    targetAnchors: [
+      { x: 0.36, y: 0.22, label: '左隊友頭' },
+      { x: 0.64, y: 0.22, label: '右隊友頭' },
+      { x: 0.14, y: 0.3, label: '最左手' },
+      { x: 0.86, y: 0.3, label: '最右手' },
+    ],
+  },
+  {
+    id: 'duo_arch',
+    mode: 'duo',
+    title: '雙人凱旋門拱橋',
+    emoji: '🌉',
+    hint: '2 個人企開兩邊，上半身向中間彎腰高舉雙手搭成拱門！',
+    difficulty: 3,
+    holePathD:
+      'M 160 28 C 242 28 282 90 282 228 C 282 236 218 236 218 228 C 218 148 196 102 160 102 C 124 102 102 148 102 228 C 102 236 38 236 38 228 C 38 90 78 28 160 28 Z',
+    targetAnchors: [
+      { x: 0.22, y: 0.85, label: '左柱腳' },
+      { x: 0.78, y: 0.85, label: '右柱腳' },
+      { x: 0.5, y: 0.26, label: '拱頂合手' },
+    ],
+  },
+  {
+    id: 'duo_hug_pillar',
+    mode: 'duo',
+    title: '雙人零距離擁抱直柱',
+    emoji: '🫂',
+    hint: '個洞極窄！2 個人要攬實拍埋企直（甚至抱起對方！）先塞得入！',
+    difficulty: 3,
+    holePathD:
+      'M 110 22 L 210 22 C 224 22 226 42 226 60 L 222 228 C 222 236 98 236 98 228 L 94 60 C 94 42 96 22 110 22 Z',
+    targetAnchors: [
+      { x: 0.44, y: 0.24, label: '左隊友' },
+      { x: 0.56, y: 0.24, label: '右隊友' },
+      { x: 0.5, y: 0.86, label: '雙腳收窄' },
+    ],
+  },
+  {
+    id: 'duo_double_squat',
+    mode: 'duo',
+    title: '雙人極限低空滑行',
+    emoji: '🦆',
+    hint: '成塊牆上半部全部封死！2 個人要齊齊極限踎低／趴低先過到關！',
+    difficulty: 3,
+    holePathD:
+      'M 42 132 L 278 132 C 294 132 296 154 296 172 L 296 228 C 296 236 24 236 24 228 L 24 172 C 24 154 26 132 42 132 Z',
+    targetAnchors: [
+      { x: 0.3, y: 0.75, label: '左隊友踎低' },
+      { x: 0.7, y: 0.75, label: '右隊友踎低' },
+    ],
+  },
+];
+
+export const REVERSE_VOICE_PROMPTS: { text: string; category: string }[] = [
+  { text: '凍檸茶少甜走冰', category: '🇭🇰 茶餐廳' },
+  { text: '老細今晚唔使 OT', category: '💼 職場夢' },
+  { text: '我真係冇飲醉呀', category: '🍻 酒局名言' },
+  { text: '麻煩唔該落車', category: '🚌 小巴嗌落車' },
+  { text: '聽日一齊去日本', category: '✈️ 旅遊幻想' },
+  { text: '你個樣好似吳彥祖', category: '😎 甜言蜜語' },
+  { text: '魚蛋燒賣撈烏冬', category: '🍢 街頭小食' },
+  { text: '今鋪輸咗飲晒佢', category: '🥃 挑機宣言' },
+  { text: '落雨唔記得帶遮', category: '☔ 香港日常' },
+  { text: '恭喜發財利是逗來', category: '🧧 賀年必講' },
+  { text: '星期一好想請病假', category: '🤒 返工心聲' },
+  { text: '打邊爐最緊要肥牛', category: '🍲 美食真理' },
+  { text: '今晚我係全場最靚', category: '✨ 自信爆棚' },
+  { text: '一二三四五六七', category: '🔢 數字試煉' },
+  { text: '唔好再叫我飲啦', category: '😵 求饒金句' },
+  { text: '買六合彩中頭獎', category: '💰 發達夢' },
+];
+
+export const LONG_NOTE_CHANTS: string[] = [
+  '「啊————————！」（最純粹丹田爆發）',
+  '「飲勝————————！」（酒局氣勢拉長音）',
+  '「我冇醉——————！」（面不改容死撐）',
+  '「好想放假—————！」（打工仔靈魂吶喊）',
+  '「嗚————————！」（火車響按低音）',
+  '「呀媽我得咗啦———！」（最後一個字拉到斷氣）',
+];
+
+export const DECIBEL_SNIPER_PROMPTS: { targetDb: number; phrase: string; vibe: string }[] = [
+  { targetDb: 56, phrase: '「其實…我細細聲同你講個秘密」', vibe: '🤫 溫柔氣音' },
+  { targetDb: 62, phrase: '「唔該借借，行過少少」', vibe: '🗣️ 日常聲線' },
+  { targetDb: 68, phrase: '「老細，今年可唔可以加人工？」', vibe: '💼 堅定中音' },
+  { targetDb: 74, phrase: '「司機！前面燈位有落唔該！」', vibe: '🚌 小巴嗌落車' },
+  { targetDb: 80, phrase: '「全場舉杯！今夜不醉無歸！」', vibe: '🔥 派對開咪' },
+  { targetDb: 60, phrase: '「我真係一滴酒都冇飲過」', vibe: '😇 扮無辜' },
+  { targetDb: 71, phrase: '「邊個食晒我最後一粒燒賣！」', vibe: '😤 微微嬲豬' },
+  { targetDb: 77, phrase: '「救命呀！有隻曱甴飛緊過嚟！」', vibe: '😱 驚嚇尖叫' },
+];
+
+export const DONT_LAUGH_GAGS: string[] = [
+  '🃏 全場輪流望住隔離位嘅雙眼，正經講一句：「你好似我以前隻倉鼠」',
+  '🐸 全場一齊做一個最醜怪嘅鬥雞眼＋嘟嘴表情，互相對望 10 秒！',
+  '🎭 每人用 TVB 師奶口吻講：「你條友仔真係唔見棺材唔流眼淚！」',
+  '🤡 系統冷笑話：點解超人要著緊身衣？因為……救人要「緊」！（唔准笑！）',
+  '🧊 冷笑話 2：猜一個生果——小明喺樓梯碌落嚟，估一隻歌：《跌落嚟》錯！係《提子》（提子＝跌死）！',
+  '🦆 全場輪流學鴨仔叫「嘎嘎」講「我係全場最型」，邊個破功笑出聲即爆！',
+  '🦖 舉起雙手扮暴龍仔，同時嚴肅咁互相讚對方：「你好有型呀」',
+  '📱 輪流開自己手機相簿最底一張黑歷史相俾隔離位睇，邊個忍唔住笑即出局！',
+  '🥶 冷笑話 3：邊種動物最容易跌倒？狐狸！因為「狡猾（腳滑）」！',
+  '💃 企起身做一個最慢動作嘅 Sexy 撥頭髮，全場望實唔准出聲！',
+];
+
+export const FACE_MIMIC_PROMPTS: { emoji: string; title: string; desc: string }[] = [
+  { emoji: '🍋', title: '一啖咬落極酸青檸', desc: '成塊面皺埋一舊，愈酸愈似滿分！' },
+  { emoji: '🤑', title: '剛中六合彩 1 億但扮鎮定', desc: '嘴角壓唔住但眼神要強裝冷靜！' },
+  { emoji: '👀', title: '見到前度拖住個新歡行過', desc: '驚訝＋白眼＋尷尬微笑三合一！' },
+  { emoji: '💼', title: '星期五 5:59pm 老細叫開會', desc: '靈魂出竅、生無可戀嘅極致打工仔樣！' },
+  { emoji: '🥵', title: '食到魔鬼辣米線但扮唔辣', desc: '撐大雙眼死頂，流淚都要保持微笑！' },
+  { emoji: '👻', title: '半夜三點鏡入面見到鬼', desc: '最誇張嘅恐怖片尖叫表情！' },
+  { emoji: '😎', title: '90 年代港產片賭神登場', desc: '單邊挑眉、自信爆棚嘅慢動作 Choker 樣！' },
+  { emoji: '🤢', title: '飲咗啖伏特加以為係凍水', desc: '成個五官移位嘅極限痛苦表情！' },
+  { emoji: '🤨', title: '聽緊朋友講一個極離譜嘅大話', desc: '極度懷疑人生嘅「你當我傻？」樣！' },
+  { emoji: '🐶', title: '犯咗錯求大家原諒唔好罰飲', desc: '最委屈、眼濕濕嘅無辜狗狗眼！' },
+];
+
+export const STEADY_HAND_MISSIONS: { emoji: string; title: string; desc: string; durationSec: number }[] = [
+  {
+    emoji: '🦩',
+    title: '金雞獨立捧炸彈',
+    desc: '單腳企起，雙手伸直捧平部手機撐足 15 秒！手一震炸彈即爆！',
+    durationSec: 15,
+  },
+  {
+    emoji: '👑',
+    title: '頭頂放手機穩陣王',
+    desc: '將部手機平放喺頭頂（手可以輕扶邊緣唔好跌），保持唔震 12 秒！',
+    durationSec: 12,
+  },
+  {
+    emoji: '🌀',
+    title: '極限慢動作自轉 1 圈',
+    desc: '雙手拎穩部手機，用 15 秒超慢速原地轉一個 360° 圈而唔觸發震動警報！',
+    durationSec: 15,
+  },
+  {
+    emoji: '🏋️',
+    title: '半蹲馬步單手托盤',
+    desc: '紮馬半蹲，單手像侍應咁托住部手機喺胸前撐足 15 秒！',
+    durationSec: 15,
+  },
+  {
+    emoji: '🗽',
+    title: '自由神像高舉單手',
+    desc: '單手將部手機高舉過頭伸到最直，撐住 15 秒唔准手震！',
+    durationSec: 15,
+  },
+  {
+    emoji: '🚶',
+    title: '醉漢行直線 5 步',
+    desc: '平拎住部手機，喺客廳由起點腳跟貼腳尖慢慢行 5 步而唔爆彈！',
+    durationSec: 15,
+  },
+];
+
 export function createShuffledDeck(): PlayingCardData[] {
   const suits: PlayingCardData['suit'][] = ['♠', '♥', '♣', '♦'];
   const ranks: PlayingCardData['rank'][] = [

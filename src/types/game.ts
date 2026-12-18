@@ -13,6 +13,15 @@ export type CardPartyGameId =
   | 'card_liar'
   | 'card_killer';
 
+export type SensorPartyGameId =
+  | 'hole_wall'
+  | 'reverse_voice'
+  | 'long_note'
+  | 'decibel_sniper'
+  | 'dont_laugh'
+  | 'face_mimic'
+  | 'steady_hand';
+
 export type GameId =
   | 'taboo'
   | 'kingscup'
@@ -22,6 +31,7 @@ export type GameId =
   | CardPartyGameId
   | 'headsup'
   | 'color_snap'
+  | SensorPartyGameId
   | 'intro_song'
   | 'draw_friends'
   | 'songquiz'
@@ -37,6 +47,7 @@ export type GameId =
 
 export type GameCategory =
   | 'drinking'
+  | 'camera_mic'
   | 'interactive'
   | 'teambuilding'
   | 'devils_plan'
@@ -527,6 +538,159 @@ export interface PropTeamGameState {
   settlementSummary: string | null;
 }
 
+export interface HoleWallResult {
+  imageDataUrl: string;
+  score: number; // 0..100
+  passed: boolean;
+  insidePct: number; // 0..100
+  hitParts: string[];
+  usedAi: boolean;
+  roast: string;
+  submittedBy: string;
+  overridden?: 'pass' | 'fail';
+}
+
+export interface HoleWallGameState {
+  gameId: 'hole_wall';
+  mode: 'solo' | 'duo';
+  round: number;
+  wallId: string;
+  wallTitle: string;
+  wallEmoji: string;
+  wallHint: string;
+  difficulty: 1 | 2 | 3;
+  poserIds: string[];
+  photographerId: string | null;
+  phase: 'POSE' | 'RESULT';
+  phaseDeadline: number | null;
+  durationSec: 20 | 30 | 45;
+  result: HoleWallResult | null;
+  usedWallIds: string[];
+}
+
+export interface ReverseVoiceGameState {
+  gameId: 'reverse_voice';
+  round: number;
+  speakerId: string | null;
+  mimickerId: string | null;
+  promptText: string;
+  promptCategory: string;
+  phase: 'RECORD_ORIGINAL' | 'RECORD_MIMIC' | 'JUDGE' | 'SETTLED';
+  originalAudioUrl: string | null;
+  reversedAudioUrl: string | null;
+  restoredAudioUrl: string | null;
+  votes: Record<string, 'pass' | 'fail'>;
+  outcomeText: string | null;
+  usedPrompts: string[];
+}
+
+export interface LongNoteSubmission {
+  playerId: string;
+  playerName: string;
+  durationMs: number;
+  avgDb: number;
+  submittedAt: number;
+}
+
+export interface LongNoteGameState {
+  gameId: 'long_note';
+  round: number;
+  chantPrompt: string;
+  phase: 'RECORDING' | 'REVEALED';
+  phaseDeadline: number | null;
+  submissions: Record<string, LongNoteSubmission>;
+  headline: string | null;
+}
+
+export interface DecibelSniperSubmission {
+  playerId: string;
+  playerName: string;
+  measuredDb: number;
+  diffDb: number;
+  submittedAt: number;
+}
+
+export interface DecibelSniperGameState {
+  gameId: 'decibel_sniper';
+  round: number;
+  targetDb: number;
+  phrase: string;
+  vibe: string;
+  phase: 'SHOOTING' | 'REVEALED';
+  phaseDeadline: number | null;
+  submissions: Record<string, DecibelSniperSubmission>;
+  headline: string | null;
+}
+
+export interface DontLaughBust {
+  playerId: string;
+  playerName: string;
+  peakDb: number;
+  at: number;
+}
+
+export interface DontLaughGameState {
+  gameId: 'dont_laugh';
+  round: number;
+  sensitivity: 'strict' | 'normal' | 'chill';
+  durationSec: 45 | 60 | 90;
+  currentGag: string;
+  phase: 'READY' | 'MONITORING' | 'SETTLED';
+  phaseDeadline: number | null;
+  busted: Record<string, DontLaughBust>;
+  headline: string | null;
+  usedGags: string[];
+}
+
+export interface FaceMimicSubmission {
+  playerId: string;
+  playerName: string;
+  imageDataUrl: string;
+  submittedAt: number;
+}
+
+export interface FaceMimicGameState {
+  gameId: 'face_mimic';
+  round: number;
+  durationSec: 25 | 40 | 60;
+  promptTitle: string;
+  promptEmoji: string;
+  promptDesc: string;
+  phase: 'SHOOTING' | 'VOTING' | 'SETTLED';
+  phaseDeadline: number | null;
+  submissions: Record<string, FaceMimicSubmission>;
+  bestVotes: Record<string, string>;
+  worstVotes: Record<string, string>;
+  bestPlayerId: string | null;
+  worstPlayerId: string | null;
+  headline: string | null;
+  usedPrompts: string[];
+}
+
+export interface SteadyHandResult {
+  playerId: string;
+  playerName: string;
+  status: 'survived' | 'exploded';
+  peakShake: number; // 0..100+
+  survivedMs: number;
+  at: number;
+}
+
+export interface SteadyHandGameState {
+  gameId: 'steady_hand';
+  round: number;
+  missionTitle: string;
+  missionEmoji: string;
+  missionDesc: string;
+  durationSec: number;
+  sensitivity: 'strict' | 'normal' | 'chill';
+  phase: 'READY' | 'ACTIVE' | 'SETTLED';
+  phaseDeadline: number | null;
+  results: Record<string, SteadyHandResult>;
+  headline: string | null;
+  usedMissions: string[];
+}
+
 export type ActiveGameState =
   | TabooGameState
   | KingsCupGameState
@@ -536,6 +700,13 @@ export type ActiveGameState =
   | CardPartyGameState
   | HeadsUpGameState
   | ColorSnapGameState
+  | HoleWallGameState
+  | ReverseVoiceGameState
+  | LongNoteGameState
+  | DecibelSniperGameState
+  | DontLaughGameState
+  | FaceMimicGameState
+  | SteadyHandGameState
   | IntroSongGameState
   | DrawFriendsGameState
   | SongQuizGameState
