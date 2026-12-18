@@ -26,6 +26,7 @@ import {
   TvMemoryPokerStage,
   TvPropTeamStage,
 } from './TvNewGames';
+import { TvMesclaStage } from './TvMesclaStage';
 import {
   TvDecibelSniperStage,
   TvDontLaughStage,
@@ -72,6 +73,8 @@ export function TvActiveGameStage({ state, dispatch }: TvActiveGameStageProps) {
       return <TvColorSnapStage state={state} game={g} dispatch={dispatch} />;
     case 'hole_wall':
       return <TvHoleWallStage state={state} game={g} dispatch={dispatch} />;
+    case 'mescla_board':
+      return <TvMesclaStage state={state} game={g} dispatch={dispatch} />;
     case 'face_mimic':
       return <TvFaceMimicStage state={state} game={g} dispatch={dispatch} />;
     case 'reverse_voice':

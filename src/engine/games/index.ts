@@ -99,6 +99,11 @@ import {
   tickDpMemoryPoker,
 } from './memoryPokerGame';
 import {
+  initMesclaBoard,
+  reduceMesclaBoard,
+  tickMesclaBoard,
+} from './mesclaGame';
+import {
   initPropTeam,
   reducePropTeam,
   tickPropTeam,
@@ -126,6 +131,8 @@ export function initActiveGame(gameId: GameId, state: RoomState, now: number): R
       return initColorSnap(state, now);
     case 'hole_wall':
       return initHoleWall(state, now);
+    case 'mescla_board':
+      return initMesclaBoard(state, now);
     case 'face_mimic':
       return initFaceMimic(state, now);
     case 'reverse_voice':
@@ -204,6 +211,8 @@ export function reduceActiveGame(
       return reduceColorSnap(state, g, playerId, op, payload, now);
     case 'hole_wall':
       return reduceHoleWall(state, g, playerId, op, payload, now);
+    case 'mescla_board':
+      return reduceMesclaBoard(state, g, playerId, op, payload, now);
     case 'face_mimic':
       return reduceFaceMimic(state, g, playerId, op, payload, now);
     case 'reverse_voice':
@@ -275,6 +284,8 @@ export function tickActiveGame(state: RoomState, now: number): RoomState {
       return tickColorSnap(state, g, now);
     case 'hole_wall':
       return tickHoleWall(state, g, now);
+    case 'mescla_board':
+      return tickMesclaBoard(state, g, now);
     case 'face_mimic':
       return tickFaceMimic(state, g, now);
     case 'reverse_voice':

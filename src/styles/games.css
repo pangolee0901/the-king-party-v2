@@ -600,5 +600,129 @@
   transition: width 0.08s linear;
 }
 
+/* ==================== MESCLA MULTI-PHONE TABLETOP BOARD ==================== */
+
+.mescla-tv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 12px;
+}
+
+.mescla-tv-phone {
+  border-radius: 18px;
+  padding: 8px;
+  background: #070b14;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+}
+
+.mescla-tv-phone-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mescla-tv-half {
+  width: 100%;
+  height: 82px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+.mescla-tv-half:active {
+  transform: scale(0.96);
+}
+
+.mescla-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #070b14;
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mescla-exit-pill {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 100;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(7, 11, 20, 0.72);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.mescla-mobile-half {
+  flex: 1;
+  width: 100%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.1s ease, filter 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mescla-mobile-half--burst {
+  filter: brightness(1.38);
+}
+
+.mescla-center-divider {
+  height: 30px;
+  background: #070b14;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--accent-gold-strong);
+}
+
+.mescla-mobile-icon {
+  font-size: clamp(4.2rem, 18vw, 6.2rem);
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.mescla-mobile-badge {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.mescla-hold-ring {
+  position: absolute;
+  pointer-events: none;
+}
+
+
 
 

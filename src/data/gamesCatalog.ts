@@ -15,7 +15,7 @@ export interface GameCatalogItem {
 }
 
 export const CATEGORY_LABELS: Record<GameCategory | 'all', { label: string; emoji: string }> = {
-  all: { label: '全部 36 款', emoji: '✨' },
+  all: { label: '全部 37 款', emoji: '✨' },
   camera_mic: { label: '相機收音體感', emoji: '📸' },
   drinking: { label: '熱鬧酒 Game', emoji: '🍻' },
   interactive: { label: '全場互動搶答', emoji: '🤝' },
@@ -210,6 +210,23 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
       '大電視會隨機推出一塊巨型發泡膠牆剪影洞（可揀單人或爆笑雙人合體模式），並點名表演隊員同攝影師！',
       '表演隊員企喺空地狂擺 Pose，攝影師喺手機開 AR 實時鏡頭，對準畫面透明洞口框指揮走位並㩒快門影相！',
       'AI 人體骨架即時分析全場相片，喺大電視疊圖＋紅圈標示邊隻手腳撞牆！過關贏 +4 籌碼，撞牆落水罰飲 1 杯！',
+    ],
+  },
+  {
+    id: 'mescla_board',
+    title: '桌面合體大棋盤（仿 MESCLA）',
+    shortTitle: '合體大棋盤',
+    category: 'camera_mic',
+    emoji: '📱',
+    tagline: '將所有人手機平放枱面合成一個實體大棋盤！包含 Rush 極速搶色、Hold 齊齊長按、Echo 跨機記憶、Duel 閃電決鬥！',
+    minPlayers: 2,
+    durationLabel: '5-15 分鐘',
+    drinkingLevel: 2,
+    needsProps: '每人部手機平放枱面（當大棋盤拍爆！）',
+    introSteps: [
+      '每人獲派專屬顏色＋獨一無二圖案（唔怕撞色），然後將全場所有人部手機平放散開喺張枱面，每部手機即變上下兩格大棋盤！',
+      '可自由切換 4 大模式：⚡ Rush 跨手機極速拍自己顏色（拍錯幫人加分！）、🤝 Hold 跨手機齊齊長按合作、🎵 Echo 記住顏色跳邊部機、⚔️ Duel 雙色閃電鬥快拍！',
+      '全場手臂交錯跨枱狂拍笑爆全場！冠軍奪籌碼，最低分或出局者罰飲 1 杯！',
     ],
   },
   {

@@ -123,9 +123,16 @@ export function useTvEngine(
       onStatusChange: setStatus,
     });
 
+    let tickParity = 0;
     const tickInterval = window.setInterval(() => {
       const now = Date.now();
       const cur = stateRef.current;
+      tickParity = (tickParity + 1) % 2;
+
+      // Only run 250ms high-frequency ticks during mescla_board; other games keep 500ms cadence
+      if (cur.activeGame?.gameId !== 'mescla_board' && tickParity !== 0) {
+        return;
+      }
 
       // Play bomb heartbeat SFX locally on TV when ticking
       if (cur.activeGame?.gameId === 'bomb' && cur.activeGame.status === 'TICKING' && cur.activeGame.explodeAt && cur.activeGame.startedAt) {
@@ -143,7 +150,7 @@ export function useTvEngine(
       if (next !== cur) {
         commitState(next);
       }
-    }, 500);
+    }, 250);
 
     return () => {
       cancelled = true;

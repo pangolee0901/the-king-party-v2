@@ -26,6 +26,7 @@ import {
   PlayerMemoryPokerControls,
   PlayerPropTeamControls,
 } from './PlayerNewGames';
+import { PlayerMesclaControls } from './PlayerMesclaControls';
 import {
   PlayerDecibelSniperControls,
   PlayerDontLaughControls,
@@ -73,6 +74,8 @@ export function PlayerActiveGameControls({ state, playerId, sendAction }: Player
       return <PlayerColorSnapControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'hole_wall':
       return <PlayerHoleWallControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
+    case 'mescla_board':
+      return <PlayerMesclaControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'face_mimic':
       return <PlayerFaceMimicControls state={state} game={g} playerId={playerId} sendAction={sendAction} />;
     case 'reverse_voice':

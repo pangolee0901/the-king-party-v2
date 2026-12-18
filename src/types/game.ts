@@ -15,6 +15,7 @@ export type CardPartyGameId =
 
 export type SensorPartyGameId =
   | 'hole_wall'
+  | 'mescla_board'
   | 'reverse_voice'
   | 'long_note'
   | 'decibel_sniper'
@@ -691,6 +692,53 @@ export interface SteadyHandGameState {
   usedMissions: string[];
 }
 
+export type MesclaMode = 'rush' | 'hold' | 'echo' | 'duel';
+
+export interface MesclaPlayerMeta {
+  colorHex: string;
+  colorName: string;
+  icon: string;
+}
+
+export interface MesclaSlotState {
+  tileId: string;
+  ownerId: string;
+  colorHex: string;
+  icon: string;
+  kind: 'tap' | 'hold' | 'echo_flash' | 'duel';
+  spawnedAt: number;
+  expiresAt: number;
+  holdMs?: number;
+  noteIdx?: number;
+}
+
+export interface MesclaBoardGameState {
+  gameId: 'mescla_board';
+  mode: MesclaMode;
+  durationSec: 45 | 60 | 90;
+  phase: 'SETUP' | 'COUNTDOWN' | 'PLAYING' | 'SETTLED';
+  phaseDeadline: number | null;
+  countdownEndAt: number | null;
+  playerMeta: Record<string, MesclaPlayerMeta>;
+  boards: Record<string, { top: MesclaSlotState | null; bottom: MesclaSlotState | null }>;
+  scores: Record<string, number>;
+  coopScore: number;
+  coopLives: number;
+  echoTurnPlayerId: string | null;
+  echoPhase: 'SHOWING' | 'INPUT';
+  echoSeq: { phoneId: string; half: 'top' | 'bottom'; noteIdx: number }[];
+  echoShowIdx: number;
+  echoInputIdx: number;
+  echoNextStepAt: number | null;
+  echoAliveIds: string[];
+  duelPair: [string, string] | null;
+  duelState: 'WAIT' | 'FLASH' | 'POINT_PAUSE';
+  duelNextAt: number | null;
+  duelRoundMsg: string | null;
+  lastEventText: string | null;
+  headline: string | null;
+}
+
 export type ActiveGameState =
   | TabooGameState
   | KingsCupGameState
@@ -701,6 +749,7 @@ export type ActiveGameState =
   | HeadsUpGameState
   | ColorSnapGameState
   | HoleWallGameState
+  | MesclaBoardGameState
   | ReverseVoiceGameState
   | LongNoteGameState
   | DecibelSniperGameState

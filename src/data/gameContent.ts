@@ -1277,6 +1277,31 @@ export const STEADY_HAND_MISSIONS: { emoji: string; title: string; desc: string;
   },
 ];
 
+export interface MesclaPaletteItem {
+  hex: string;
+  name: string;
+  icon: string;
+}
+
+export const MESCLA_PALETTE: MesclaPaletteItem[] = [
+  { hex: '#ef4444', name: '烈焰紅', icon: '❤️' },
+  { hex: '#3b82f6', name: '寶石藍', icon: '💎' },
+  { hex: '#f97316', name: '活力橙', icon: '🔥' },
+  { hex: '#22c55e', name: '幸運綠', icon: '🍀' },
+  { hex: '#06b6d4', name: '電光青', icon: '⚡' },
+  { hex: '#ec4899', name: '櫻花粉', icon: '🌸' },
+  { hex: '#a855f7', name: '魔幻紫', icon: '🔮' },
+  { hex: '#eab308', name: '閃耀金', icon: '⭐' },
+  { hex: '#14b8a6', name: '海豚藍綠', icon: '🐬' },
+  { hex: '#fb7185', name: '珊瑚紅', icon: '🦊' },
+  { hex: '#84cc16', name: '青檸綠', icon: '🐸' },
+  { hex: '#6366f1', name: '星夜靛', icon: '🌙' },
+  { hex: '#d946ef', name: '炫彩紫紅', icon: '🦋' },
+  { hex: '#0ea5e9', name: '晴空藍', icon: '☁️' },
+  { hex: '#b91c1c', name: '車厘子紅', icon: '🍒' },
+  { hex: '#10b981', name: '薄荷翠', icon: '🌿' },
+];
+
 export function createShuffledDeck(): PlayingCardData[] {
   const suits: PlayingCardData['suit'][] = ['♠', '♥', '♣', '♦'];
   const ranks: PlayingCardData['rank'][] = [
